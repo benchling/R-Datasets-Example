@@ -5,11 +5,12 @@ Provided for educational purposes only; not for production use.
 
 ## Quick Setup
 
-1. **Install dependencies:** `Rscript -e "renv::restore()"`
-2. **Create Benchling App:** Get your Client ID and Secret from [Developer Console](https://docs.benchling.com/docs/getting-started-benchling-apps)
-3. **Configure credentials:** `cp .Renviron.example .Renviron` and add your credentials
-4. **Create Analysis:** [Create an analysis](https://help.benchling.com/hc/en-us/articles/15298157390861) with input dataset
-5. **Run the workflow:** The script will prompt for your analysis key
+1. **Install R 4.5.3+** (if not already installed)
+2. **Install dependencies:** `Rscript -e "renv::restore()"`
+3. **Create Benchling App:** Get your Client ID and Secret from [Developer Console](https://docs.benchling.com/docs/getting-started-benchling-apps)
+4. **Configure credentials:** `cp .Renviron.example .Renviron` and add your credentials
+5. **Create Analysis:** [Create an analysis](https://help.benchling.com/hc/en-us/articles/15298157390861) with input dataset
+6. **Run the workflow:** The script will prompt for your analysis key
 
 <details>
 <summary>📖 <strong>Detailed Setup Instructions</strong> (click to expand)</summary>
