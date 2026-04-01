@@ -12,25 +12,31 @@ Provided for educational purposes only; not for production use.
 
 📖 **See `SETUP_GUIDE.md` for detailed step-by-step instructions**
 
-## Learning Path 📚
+## Local Testing 🧪
 
-New to this repository? Follow these progressive examples:
-
-**Step 1: Local Testing (no Benchling needed)**
-```r
-source("examples/example_1_local_test.R")
-```
-
-**Step 2-4: Benchling Integration**  
-First, configure `.Renviron` with your credentials (see SETUP_GUIDE.md), then:
+Want to test IC50 calculations without connecting to Benchling? Use the local test script:
 
 ```r
-source("examples/example_2_fetch_data.R")       # Authentication & data fetching
-source("examples/example_3_full_workflow.R")     # Complete analysis pipeline
-shiny::runApp("examples/example_4_shiny_app.R") # Web interface
+# From project root:
+source("examples/local_test.R")
+
+# Or from examples directory:
+setwd("examples")
+source("local_test.R")
 ```
 
-See `examples/README.md` for detailed learning objectives.
+**What it does:**
+- Loads dose-response data from `examples/sample_ic50_data.csv` (21 observations, 7 concentrations × 3 replicates)
+- Calculates IC50 using 4-parameter log-logistic model
+- Uses utility functions from `utils.R`
+- Creates interactive plotly visualization
+- Generates results summary
+
+**Output files:**
+- `examples/local_test_output.html` - Interactive plot (open in browser)
+- `examples/local_test_summary.csv` - Results table
+
+**Prerequisites:** None! Works completely offline with sample data. Perfect for testing during development.
 
 ---
 
@@ -42,7 +48,7 @@ See `examples/README.md` for detailed learning objectives.
 * `app.R` - Full-featured Shiny web app with UI for IC50 analysis
 * `utils.R` - Shared utility functions for IC50 calculation and plotting
 
-### Production Usage
+### Full Workflow (Benchling Integration)
 
 **Option 1: Shiny Web App (Easiest)**
 ```r

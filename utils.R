@@ -43,7 +43,7 @@ library(pracma)
 #     - IC50: Concentration at 50% response (what we're solving for)
 #
 # Example:
-#   df <- read.csv("Mortality IC50.csv")
+#   df <- read.csv("examples/sample_ic50_data.csv")
 #   names(df) <- c("Concentration", "Mortality_24h", "Mortality_48h")
 #   result <- calculate_ic50(df, "Concentration", "Mortality_24h")
 #   print(paste("IC50:", result$ic50))

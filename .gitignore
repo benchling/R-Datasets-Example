@@ -17,10 +17,13 @@ mortality_24h.html
 mortality_48h.html
 
 # Output files from examples
-examples/example_1_output.html
-examples/example_1_summary.csv
+examples/local_test_output.html
+examples/local_test_summary.csv
 examples/*.html
 examples/*.csv
+# But keep the sample input data
+!examples/sample_ic50_data.csv
+examples/*_files/
 
 # RStudio project files
 .Rproj.user/

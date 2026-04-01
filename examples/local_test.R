@@ -1,5 +1,5 @@
 ##########################################################################################
-# EXAMPLE 1: Local IC50 Calculation (No Benchling Required)
+# Local IC50 Calculation (No Benchling Required)
 #
 # LEARNING OBJECTIVES:
 # 1. Understand IC50 calculation using dose-response curves
@@ -13,11 +13,18 @@
 library(htmlwidgets)
 
 # Source utility functions from parent directory
-source("../utils.R")
+# Handle both running from examples/ and from project root
+if (file.exists("../utils.R")) {
+  source("../utils.R")
+} else if (file.exists("utils.R")) {
+  source("utils.R")
+} else {
+  stop("Cannot find utils.R - please run from project root or examples/ directory")
+}
 
 cat("\n")
 cat("=====================================\n")
-cat("EXAMPLE 1: Local IC50 Calculation\n")
+cat("Local IC50 Calculation\n")
 cat("=====================================\n\n")
 
 ################################################################################
@@ -26,8 +33,15 @@ cat("=====================================\n\n")
 
 cat("STEP 1: Loading sample data from CSV...\n")
 
-# Load the mortality data from the parent directory
-df <- read.csv("../Mortality IC50.csv")
+# Load the sample IC50 data
+# Handle both running from examples/ and from project root
+if (file.exists("sample_ic50_data.csv")) {
+  df <- read.csv("sample_ic50_data.csv")
+} else if (file.exists("examples/sample_ic50_data.csv")) {
+  df <- read.csv("examples/sample_ic50_data.csv")
+} else {
+  stop("Cannot find 'sample_ic50_data.csv' - please run from project root or examples/ directory")
+}
 
 # The CSV has simple column names, so we'll rename them to a standard format
 # This is a common data preparation step
@@ -102,11 +116,16 @@ plot <- create_ic50_plot(
   mortality_col = "Mortality_24h",
   ic50_value = result$ic50,
   slope = result$slope,
-  title = "IC50 Dose-Response Curve (Example 1)"
+  title = "IC50 Dose-Response Curve (Local Test)"
 )
 
-# Save the plot as an HTML file
-output_file <- "example_1_output.html"
+# Save the plot as an HTML file in the examples directory
+# Determine if we're in examples/ or project root
+if (basename(getwd()) == "examples") {
+  output_file <- "local_test_output.html"
+} else {
+  output_file <- file.path("examples", "local_test_output.html")
+}
 saveWidget(plot, output_file, selfcontained = TRUE)
 
 cat("✓ Plot saved to:", output_file, "\n\n")
@@ -127,9 +146,14 @@ summary_df <- data.frame(
 
 print(summary_df)
 
-# Save summary to CSV
-write.csv(summary_df, "example_1_summary.csv", row.names = FALSE)
-cat("\n✓ Summary saved to: example_1_summary.csv\n")
+# Save summary to CSV in the examples directory
+if (basename(getwd()) == "examples") {
+  summary_file <- "local_test_summary.csv"
+} else {
+  summary_file <- file.path("examples", "local_test_summary.csv")
+}
+write.csv(summary_df, summary_file, row.names = FALSE)
+cat("\n✓ Summary saved to:", summary_file, "\n")
 
 ################################################################################
 # Success Message
@@ -147,7 +171,7 @@ cat("  ✓ How to interpret IC50 statistics\n")
 cat("  ✓ How to create interactive visualizations\n\n")
 cat("Files created:\n")
 cat("  - ", output_file, " (open in browser to view)\n", sep = "")
-cat("  - example_1_summary.csv (results table)\n\n")
+cat("  - ", summary_file, " (results table)\n\n", sep = "")
 cat("NEXT STEPS:\n")
 cat("  → Open ", output_file, " in your web browser to see the interactive plot\n", sep = "")
-cat("  → Try example_2_fetch_data.R to learn Benchling API integration\n\n")
+cat("  → For full Benchling integration, see the main scripts in the parent directory\n\n")
