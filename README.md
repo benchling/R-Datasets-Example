@@ -1,4 +1,5 @@
 # Sample Code - Working with Datasets Using R
+
 A repository containing the sample scripts described in the [Working with Datasets Using R](https://docs.benchling.com/docs/working-with-datasets-using-r) developer guide.
 
 Provided for educational purposes only; not for production use.
@@ -11,8 +12,7 @@ Provided for educational purposes only; not for production use.
 4. **Get Analysis Key:** Generate key from your analysis (format: `ana_XXXXX:eyJhbGc...`)
 5. **Run the workflow:** The script will prompt for your analysis key - that's it!
 
-<details>
-<summary>📖 <strong>Detailed Setup Instructions</strong> (click to expand)</summary>
+📖 **Detailed Setup Instructions** (click to expand)
 
 ### Prerequisites
 
@@ -25,37 +25,23 @@ Provided for educational purposes only; not for production use.
 Analyses are where you'll attach input datasets and receive output results.
 
 1. **Navigate to Analyses:**
-   - In Benchling, go to your project or notebook
-   - Click **"Create"** → **"Analysis"**
-
+  - In Benchling, go to your project or notebook
+  - Click **"Create"** → **"Analysis"**
 2. **Configure Analysis:**
-   - **Name:** e.g., "IC50 Dose-Response Calculation"
-   - **Description:** Optional, explains what this analysis does
-
+  - **Name:** e.g., "IC50 Dose-Response Calculation"
+  - **Description:** Optional, explains what this analysis does
 3. **Attach Input Dataset:**
-   - Click **"Add Input"** → **"Dataset"**
-   - Select or upload a CSV dataset with your mortality data
-   - **Required columns:**
-     - `Cell.Mortality.Concentration` - Drug concentration values
-     - `Cell.Mortality.Mortality.24h` - Mortality percentage at 24 hours
-     - `Cell.Line.Name` - Cell line identifier
-
+  - Click **"Add Input"** → **"Dataset"**
+  - Select or upload a CSV dataset with your mortality data
+  - **Required columns:**
+    - `Cell.Mortality.Concentration` - Drug concentration values
+    - `Cell.Mortality.Mortality.24h` - Mortality percentage at 24 hours
+    - `Cell.Line.Name` - Cell line identifier
    **Example data format:**
-   ```csv
-   Cell.Mortality.Concentration,Cell.Mortality.Mortality.24h,Cell.Line.Name
-   0.3,3.979,HeLa
-   1.0,17.07,HeLa
-   3.0,18.356,HeLa
-   10.0,25.288,HeLa
-   30.0,54.813,HeLa
-   100.0,76.379,HeLa
-   300.0,81.514,HeLa
-   ```
-
 4. **Get the Analysis Key:**
-   - Once created, generate an analysis key from the Analysis settings
-   - Format looks like: `ana_XXXXXXXX:eyJhbGc...` (JWT token)
-   - **Note:** Analysis keys are specific to each analysis run
+  - Once created, generate an analysis key from the Analysis settings
+  - Format looks like: `ana_XXXXXXXX:eyJhbGc...` (JWT token)
+  - **Note:** Analysis keys are specific to each analysis run
 
 ### Part 2: Install Dependencies
 
@@ -68,6 +54,7 @@ Rscript -e "renv::install(c('httr', 'jsonlite', 'base64enc', 'drc', 'plotly', 'h
 ```
 
 **Note:** On macOS, you may need CMake first:
+
 ```bash
 brew install cmake
 ```
@@ -77,6 +64,7 @@ brew install cmake
 ⚠️ **Important:** Scripts must run **sequentially in the same R session** because `results_analysis.R` depends on variables from `get_dataframe.R`.
 
 **Option A: RStudio (Recommended)**
+
 ```r
 source('get_dataframe.R')    # Will prompt: "Analysis Key: "
                              # Paste: ana_XXXXX:eyJhbGc...
@@ -86,6 +74,7 @@ source('results_analysis.R')
 ```
 
 **Option B: Interactive R**
+
 ```r
 source('get_dataframe.R')
 # Prompts for analysis key, paste it and press Enter
@@ -93,12 +82,14 @@ source('results_analysis.R')
 ```
 
 **Option C: Non-Interactive (Command Line)**
+
 ```bash
 export BENCHLING_ANALYSIS_KEY="ana_XXXXX:eyJhbGc..."
 Rscript -e "source('get_dataframe.R'); source('results_analysis.R')"
 ```
 
 **Option D: Shiny Web App (Easiest)**
+
 ```r
 shiny::runApp("app.R")
 # Enter your analysis key in the web interface
@@ -107,6 +98,7 @@ shiny::runApp("app.R")
 ### Verify Success
 
 The scripts print status codes as they run:
+
 ```
 [1] "200"  # Dataframe upload successful
 [1] "200"  # File upload successful
@@ -114,29 +106,35 @@ The scripts print status codes as they run:
 ```
 
 Check your Analysis in Benchling - you should see:
+
 - **Dataset:** `Mortality_IC50` - CSV with IC50 statistics
 - **File:** `mortality_24h.html` - Interactive plot
 
 ### Common Issues
 
 **Error: "HTTP 401 Unauthorized" or "Failed to authenticate"**
+
 - Your analysis key JWT may have expired (check the `exp` field in the JWT)
 - Generate a new analysis key from your Benchling analysis
 - Ensure you copied the complete key (format: `ana_XXXXX:eyJhbGc...`)
 
 **Error: "HTTP 404 Not Found"**
+
 - `analysis_id` is incorrect
 - Check the analysis ID in the Benchling URL
 - Ensure the analysis exists and you have access
 
 **Error: "Variables not found in results_analysis.R"**
+
 - Must run `get_dataframe.R` first in the same R session
 - Don't start a new R session between running the scripts
 
 **Error: "Package not found"**
+
 - Run `renv::restore()` to install all dependencies
 
 **Error: "No input dataframes found"**
+
 - Ensure you've attached an input dataset to your analysis in Benchling
 - Dataset must have the required columns (see data format above)
 
@@ -182,7 +180,7 @@ Check your Analysis in Benchling - you should see:
 - [Benchling Analyses Guide](https://help.benchling.com/hc/en-us/articles/15298157390861)
 - [Working with Datasets Using R](https://docs.benchling.com/docs/working-with-datasets-using-r)
 
-</details>
+
 
 ## Local Testing 🧪
 
@@ -198,6 +196,7 @@ source("local_test.R")
 ```
 
 **What it does:**
+
 - Loads dose-response data from `examples/sample_ic50_data.csv` (21 observations, 7 concentrations × 3 replicates)
 - Calculates IC50 using 4-parameter log-logistic model
 - Uses utility functions from `utils.R`
@@ -205,6 +204,7 @@ source("local_test.R")
 - Generates results summary
 
 **Output files:**
+
 - `examples/local_test_output.html` - Interactive plot (open in browser)
 - `examples/local_test_summary.csv` - Results table
 
@@ -215,25 +215,29 @@ source("local_test.R")
 ## Usage
 
 ### Main Script Files
-* `get_dataframe.R` - Pulls input dataset from Benchling using analysis key
-* `results_analysis.R` - Performs IC50 calculation, creates plot, and uploads to Benchling
-* `app.R` - Full-featured Shiny web app with UI for IC50 analysis
-* `utils.R` - Shared utility functions for IC50 calculation and plotting
+
+- `get_dataframe.R` - Pulls input dataset from Benchling using analysis key
+- `results_analysis.R` - Performs IC50 calculation, creates plot, and uploads to Benchling
+- `app.R` - Full-featured Shiny web app with UI for IC50 analysis
+- `utils.R` - Shared utility functions for IC50 calculation and plotting
 
 ### Full Workflow (Benchling Integration)
 
 **Option 1: Shiny Web App (Easiest)**
+
 ```r
 shiny::runApp("app.R")  # Opens web interface
 ```
 
 **Option 2: Command Line Scripts**
+
 ```r
 source('get_dataframe.R')     # Will prompt for analysis key
 source('results_analysis.R')
 ```
 
 ⚠️ **Important:**
+
 - Scripts must run sequentially in the same R session
 - The script will prompt you for the analysis key
 - Analysis keys contain JWT tokens that may expire - regenerate if needed
