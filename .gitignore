@@ -2,6 +2,9 @@
 .Renviron
 .Rprofile
 
+# Project-specific Claude configuration
+CLAUDE.md
+
 # R Data files
 *.RData
 *.Rhistory
