@@ -1,0 +1,35 @@
+# Credentials and Environment Variables
+.Renviron
+.Rprofile
+
+# R Data files
+*.RData
+*.Rhistory
+*.rda
+*.rds
+
+# Output files from scripts
+mortality.csv
+mortality_24h.html
+test_mortality_results.csv
+test_mortality_24h.html
+
+# RStudio project files
+.Rproj.user/
+*.Rproj
+
+# Shiny
+rsconnect/
+.shiny_app_cache/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.bak
+*~

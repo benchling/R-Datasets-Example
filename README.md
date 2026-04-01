@@ -6,15 +6,42 @@ Provided for educational purposes only; not for production use.
 ## Configuration and Setup
 1. Create a [Benchling App](https://docs.benchling.com/docs/getting-started-benchling-apps)
 2. Create a [Benchling Analysis](https://help.benchling.com/hc/en-us/articles/15298157390861-Creating-an-analysis)
-3. Configure the sample script(s) with your tenant-specific variables
+3. Configure credentials:
+   - Copy `.Renviron.example` to `.Renviron` and add your `BENCHLING_CLIENT_ID` and `BENCHLING_CLIENT_SECRET`
+   - The script will prompt you for the analysis key when you run it
+
+📖 **See `SETUP_GUIDE.md` for detailed step-by-step instructions**
 
 ## Usage
-* `get_dataframe.R` pulls the input dataset from a Benchling analysis and converts it into an R dataframe.
-* `results_analysis.R` performs an IC50 calculation on a dataframe, creates a plot, and imports both
-as outputs to a Benchling analysis.
-* `Mortality IC50.csv` contains basic sample data of the form required by `results_analysis.R`
 
-It's recommended to start by working with `get_dataframe.R` and `results_analysis.R` in order to familiarize
-yourself with the principles involved. For best results, these should be run sequentially, since the latter expects
-a dataframe to be imported. Once you're confident using the scripts and with the configuration in Benchling, the
-techniques involved can be applied to more robust applications using tools like Rshiny.
+### Script Files
+* `get_dataframe.R` - Pulls input dataset from Benchling using `.Renviron` configuration
+* `results_analysis.R` - Performs IC50 calculation, creates plot, and uploads to Benchling
+* `app.R` - Shiny web app with UI for IC50 analysis
+* `test_ic50_locally.R` - Test IC50 calculation without Benchling (uses `Mortality IC50.csv`)
+* `Mortality IC50.csv` - Example dose-response data
+
+### Getting Started
+
+**Option 1: Shiny Web App (Easiest)**
+```r
+shiny::runApp("app.R")  # Opens web interface
+```
+
+**Option 2: Command Line Scripts**
+```r
+source('get_dataframe.R')     # Will prompt for analysis key
+source('results_analysis.R')
+```
+
+**Option 3: Local Testing Only**
+```bash
+Rscript test_ic50_locally.R      # No Benchling credentials needed
+```
+
+⚠️ **Important:**
+- Configure `.Renviron` with your client ID and secret first
+- Scripts must run sequentially in the same R session
+- The script will prompt you for the analysis key (it changes per analysis)
+
+Once you're confident with the workflow, these techniques can be applied to more robust applications using tools like Shiny.

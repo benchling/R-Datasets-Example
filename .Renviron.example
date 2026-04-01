@@ -1,0 +1,15 @@
+# Benchling API Configuration
+# Copy this file to .Renviron and fill in your actual values
+# DO NOT commit .Renviron to git - it should be in .gitignore
+
+# Benchling App Credentials (from Developer Console → Apps)
+# These are REQUIRED and stay the same across all analyses
+BENCHLING_CLIENT_ID=your_client_id_here
+BENCHLING_CLIENT_SECRET=your_client_secret_here
+
+# Analysis Configuration (OPTIONAL)
+# The script will prompt you for the analysis key when you run it.
+# This is recommended since the analysis key changes for each analysis run.
+#
+# If you prefer to set it here (not recommended), uncomment the line below:
+# BENCHLING_ANALYSIS_KEY=ana_XXXXX:eyJhbGc...
