@@ -7,24 +7,10 @@ library(jsonlite)
 library(base64enc)
 
 ################################################################################
-# Load Configuration from Environment Variables
+# Get Analysis Key (Only Credential Needed!)
 ################################################################################
 
-# Load credentials from .Renviron
-client_id     <- Sys.getenv("BENCHLING_CLIENT_ID")
-client_secret <- Sys.getenv("BENCHLING_CLIENT_SECRET")
-
-# Check if credentials are set
-if (client_id == "" || client_secret == "") {
-  stop(paste(
-    "Missing Benchling credentials!",
-    "Please ensure BENCHLING_CLIENT_ID and BENCHLING_CLIENT_SECRET are set in .Renviron",
-    "See .Renviron.example for template",
-    sep = "\n"
-  ))
-}
-
-# Prompt for analysis key (recommended - it changes for each analysis)
+# Check if analysis key is in environment (optional)
 analysis_key <- Sys.getenv("BENCHLING_ANALYSIS_KEY")
 
 if (analysis_key == "") {
@@ -48,22 +34,45 @@ if (analysis_key == "") {
   cat("\n✓ Analysis key provided\n\n")
 }
 
-# Parse analysis key to extract subdomain and ID
+################################################################################
+# Parse Analysis Key and Extract Authentication Token
+################################################################################
+
+cat("Parsing analysis key...\n")
+
 tryCatch({
-  # Get the analysis ID by extracting string prior to : in analysis_key
-  analysis_id <- gsub(":.*$", "", analysis_key)
+  # Split the analysis key: ana_XXXXX:JWT_TOKEN
+  key_parts <- strsplit(analysis_key, ":", fixed = TRUE)[[1]]
 
-  # Get the JWT Token and decode it to extract the subdomain of the tenant
-  split_key <- strsplit(analysis_key, ".", fixed = TRUE)
-  token     <- jsonlite::fromJSON(rawToChar(base64decode(split_key[[1]][2])))
-  subdomain_raw <- token$aud
+  if (length(key_parts) != 2) {
+    stop("Invalid analysis key format. Expected format: ana_XXXXX:eyJhbGc...")
+  }
 
-  # Extract just the subdomain (handle both "subdomain" and "subdomain.benchling.com" formats)
+  analysis_id <- key_parts[1]
+  jwt_token <- key_parts[2]
+
+  # Decode JWT to extract subdomain
+  jwt_parts <- strsplit(jwt_token, ".", fixed = TRUE)[[1]]
+  payload_json <- rawToChar(base64decode(jwt_parts[2]))
+  payload <- jsonlite::fromJSON(payload_json)
+
+  # Extract subdomain from aud or iss field
+  subdomain_raw <- payload$aud
+  if (is.null(subdomain_raw) || subdomain_raw == "") {
+    subdomain_raw <- payload$iss
+  }
+
+  # Remove .benchling.com suffix if present
   subdomain <- gsub("\\.benchling\\.com$", "", subdomain_raw)
+
+  # The JWT token IS our bearer token - no need for OAuth2!
+  access_token <- jwt_token
 
   cat("✓ Analysis key parsed successfully\n")
   cat("  Subdomain:", subdomain, "\n")
-  cat("  Analysis ID:", analysis_id, "\n\n")
+  cat("  Analysis ID:", analysis_id, "\n")
+  cat("  Authentication: Using JWT from analysis key\n\n")
+
 }, error = function(e) {
   stop(paste(
     "Failed to parse analysis key!",
@@ -72,48 +81,6 @@ tryCatch({
     sep = "\n"
   ))
 })
-
-################################################################################
-# Generate Bearer Token
-################################################################################
-
-cat("Authenticating with Benchling API...\n")
-
-# Construct url
-# The resulting URL should look like: https://<subdomain>.benchling.com/api/v2/token
-api_path <- '/api/v2/token'
-url      <- paste("https://", subdomain, ".benchling.com", api_path, sep = "")
-
-request_payload <-
-  paste("client_id=", client_id,
-        "&client_secret=", client_secret,
-        "&grant_type=client_credentials", sep = "")
-
-# Perform a post request and get the token
-token_request <- httr::POST(
-  url = url,
-  body = request_payload,
-  httr::accept('application/json'),
-  httr::content_type('application/x-www-form-urlencoded')
-)
-
-# Check for authentication errors
-if (token_request$status_code != 200) {
-  stop(paste(
-    "Authentication failed! Status code:", token_request$status_code,
-    "\nPlease check your BENCHLING_CLIENT_ID and BENCHLING_CLIENT_SECRET",
-    sep = ""
-  ))
-}
-
-# Use the jsonLite library to read the Json body
-request_body <- jsonlite::fromJSON(rawToChar(token_request$content))
-
-# Bearer Token needs to be regenerated every 900 seconds
-access_token <- request_body$access_token
-
-cat("✓ Authentication successful\n")
-cat("  Token expires in:", request_body$expires_in, "seconds (15 minutes)\n\n")
 
 ###############################################################
 # Use the Get analysis endpoint and retrieve the dataframe id
@@ -127,7 +94,7 @@ api_path <- "/api/v2-beta/analyses/"
 url      <-
   paste("https://", subdomain, ".benchling.com", api_path, analysis_id, sep = "")
 
-# Perform a get request
+# Perform a get request using JWT as bearer token
 analysis_response <-
   httr::GET(url,
             add_headers(
@@ -139,7 +106,7 @@ analysis_response <-
 if (analysis_response$status_code != 200) {
   stop(paste(
     "Failed to fetch analysis! Status code:", analysis_response$status_code,
-    "\nPlease check your BENCHLING_ANALYSIS_KEY",
+    "\nPlease check your analysis key is valid and not expired",
     sep = ""
   ))
 }
@@ -216,6 +183,6 @@ cat("Available variables:\n")
 cat("  df            - Dataset as R dataframe\n")
 cat("  subdomain     - Benchling tenant subdomain\n")
 cat("  analysis_id   - Analysis ID\n")
-cat("  access_token  - Bearer token (valid for 15 min)\n")
+cat("  access_token  - JWT bearer token\n")
 cat("  folder_id     - Folder ID for uploads\n")
 cat("\nNext step: Run results_analysis.R\n")

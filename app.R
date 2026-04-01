@@ -12,19 +12,6 @@ library(htmlwidgets)
 # Source utility functions
 source("utils.R")
 
-# Load credentials from .Renviron
-client_id     <- Sys.getenv("BENCHLING_CLIENT_ID")
-client_secret <- Sys.getenv("BENCHLING_CLIENT_SECRET")
-
-# Check credentials are set
-if (client_id == "" || client_secret == "") {
-  stop(paste(
-    "Missing Benchling credentials!",
-    "Please ensure BENCHLING_CLIENT_ID and BENCHLING_CLIENT_SECRET are set in .Renviron",
-    sep = "\n"
-  ))
-}
-
 # Define UI
 ui <- fluidPage(theme = shinytheme("cerulean"),
 
@@ -72,25 +59,10 @@ server <- function(input, output) {
   # Get dataset from Benchling
   datasetInput <- reactive({
 
-    analysis_id <- gsub(":.*$", "", input$DatasetKey)
-
-    # Get bearer token
-    api_path <- '/api/v2/token'
-    url <- paste("https://", subdomain(), ".benchling.com", api_path, sep = "")
-
-    request_payload <- paste("client_id=", client_id,
-                             "&client_secret=", client_secret,
-                             "&grant_type=client_credentials", sep = "")
-
-    token_request <- httr::POST(
-      url = url,
-      body = request_payload,
-      httr::accept('application/json'),
-      httr::content_type('application/x-www-form-urlencoded')
-    )
-
-    request_body <- jsonlite::fromJSON(rawToChar(token_request$content))
-    access_token <- request_body$access_token
+    # Parse analysis key to extract JWT token
+    key_parts <- strsplit(input$DatasetKey, ":", fixed = TRUE)[[1]]
+    analysis_id <- key_parts[1]
+    access_token <- key_parts[2]  # JWT token IS the bearer token!
 
     # Get analysis
     endpoint <- "/api/v2-beta/analyses/"

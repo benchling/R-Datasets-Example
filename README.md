@@ -7,10 +7,9 @@ Provided for educational purposes only; not for production use.
 
 1. **Install R 4.5.3+** (if not already installed)
 2. **Install dependencies:** `Rscript -e "renv::restore()"`
-3. **Create Benchling App:** Get your Client ID and Secret from [Developer Console](https://docs.benchling.com/docs/getting-started-benchling-apps)
-4. **Configure credentials:** `cp .Renviron.example .Renviron` and add your credentials
-5. **Create Analysis:** [Create an analysis](https://help.benchling.com/hc/en-us/articles/15298157390861) with input dataset
-6. **Run the workflow:** The script will prompt for your analysis key
+3. **Create Analysis:** [Create an analysis](https://help.benchling.com/hc/en-us/articles/15298157390861) in Benchling with input dataset
+4. **Get Analysis Key:** Generate key from your analysis (format: `ana_XXXXX:eyJhbGc...`)
+5. **Run the workflow:** The script will prompt for your analysis key - that's it!
 
 <details>
 <summary>📖 <strong>Detailed Setup Instructions</strong> (click to expand)</summary>
@@ -18,38 +17,10 @@ Provided for educational purposes only; not for production use.
 ### Prerequisites
 
 - R 4.5.3+ installed
-- Access to a Benchling tenant with appropriate permissions
-- Admin access to create Benchling Apps
+- Access to a Benchling tenant
 - Access to Benchling Analyses feature
 
-### Part 1: Create a Benchling App
-
-A Benchling App provides the OAuth2 credentials needed to authenticate API requests.
-
-1. **Navigate to Apps Settings:**
-   - Log into your Benchling tenant: `https://<your-tenant>.benchling.com`
-   - Go to **Settings** → **Developer Console** → **Apps**
-
-2. **Create New App:**
-   - Click **"Create App"**
-   - **App Name:** e.g., "R Analysis Integration"
-   - **Description:** e.g., "R scripts for IC50 analysis"
-   - **Redirect URLs:** Not needed (server-to-server)
-
-3. **Configure Permissions:**
-   The app needs these scopes:
-   - `analyses:read` - Read analysis metadata
-   - `analyses:write` - Update analyses with outputs
-   - `data-frames:read` - Read input datasets
-   - `data-frames:write` - Create output datasets
-   - `files:read` - Read file metadata
-   - `files:write` - Create and upload files
-
-4. **Get Credentials:**
-   - After creating the app, copy the **Client ID** and **Client Secret**
-   - ⚠️ **Important:** Store the Client Secret securely - you won't be able to see it again
-
-### Part 2: Create a Benchling Analysis
+### Part 1: Create a Benchling Analysis
 
 Analyses are where you'll attach input datasets and receive output results.
 
@@ -86,45 +57,7 @@ Analyses are where you'll attach input datasets and receive output results.
    - Format looks like: `ana_XXXXXXXX:eyJhbGc...` (JWT token)
    - **Note:** Analysis keys are specific to each analysis run
 
-### Part 3: Configure Environment Variables
-
-**⭐ This is the recommended approach** - keeps credentials secure and out of your code.
-
-1. **Create your `.Renviron` file:**
-   ```bash
-   cp .Renviron.example .Renviron
-   ```
-
-2. **Edit `.Renviron`** with your credentials:
-   ```bash
-   # Benchling App Credentials (from Part 1)
-   BENCHLING_CLIENT_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-   BENCHLING_CLIENT_SECRET=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-
-   # Analysis Key - Leave this commented out!
-   # The script will prompt you for it when you run (recommended)
-   # BENCHLING_ANALYSIS_KEY=ana_XXXXX:eyJhbGc...
-   ```
-
-3. **Verify `.Renviron` is gitignored:**
-   ```bash
-   git check-ignore .Renviron  # Should output: .Renviron
-   ```
-
-4. **Verify configuration in R:**
-   ```r
-   # Start R in your project directory
-   Sys.getenv("BENCHLING_CLIENT_ID")      # Should show your client ID
-   Sys.getenv("BENCHLING_CLIENT_SECRET")  # Should show your secret
-   ```
-
-   If variables are empty:
-   - Ensure `.Renviron` is in your project root
-   - Restart R after creating `.Renviron`
-   - Check there are no quotes around values
-   - Check there are no spaces around the `=` sign
-
-### Part 4: Install Dependencies
+### Part 2: Install Dependencies
 
 ```bash
 # Restore the renv environment (installs all packages)
@@ -139,7 +72,7 @@ Rscript -e "renv::install(c('httr', 'jsonlite', 'base64enc', 'drc', 'plotly', 'h
 brew install cmake
 ```
 
-### Part 5: Run the Workflow
+### Part 3: Run the Workflow
 
 ⚠️ **Important:** Scripts must run **sequentially in the same R session** because `results_analysis.R` depends on variables from `get_dataframe.R`.
 
@@ -165,6 +98,12 @@ export BENCHLING_ANALYSIS_KEY="ana_XXXXX:eyJhbGc..."
 Rscript -e "source('get_dataframe.R'); source('results_analysis.R')"
 ```
 
+**Option D: Shiny Web App (Easiest)**
+```r
+shiny::runApp("app.R")
+# Enter your analysis key in the web interface
+```
+
 ### Verify Success
 
 The scripts print status codes as they run:
@@ -180,22 +119,15 @@ Check your Analysis in Benchling - you should see:
 
 ### Common Issues
 
-**Error: "HTTP 401 Unauthorized"**
-- Check your `client_id` and `client_secret` are correct
-- Verify app has necessary permissions
-- Regenerate client secret if needed
-
-**Error: "HTTP 403 Forbidden"**
-- App doesn't have required permissions
-- Go back to App settings and add missing scopes
+**Error: "HTTP 401 Unauthorized" or "Failed to authenticate"**
+- Your analysis key JWT may have expired (check the `exp` field in the JWT)
+- Generate a new analysis key from your Benchling analysis
+- Ensure you copied the complete key (format: `ana_XXXXX:eyJhbGc...`)
 
 **Error: "HTTP 404 Not Found"**
 - `analysis_id` is incorrect
 - Check the analysis ID in the Benchling URL
-
-**Error: "Bearer token expired"**
-- Tokens expire after 900 seconds (15 minutes)
-- Re-run `get_dataframe.R` to generate a new token
+- Ensure the analysis exists and you have access
 
 **Error: "Variables not found in results_analysis.R"**
 - Must run `get_dataframe.R` first in the same R session
@@ -203,6 +135,10 @@ Check your Analysis in Benchling - you should see:
 
 **Error: "Package not found"**
 - Run `renv::restore()` to install all dependencies
+
+**Error: "No input dataframes found"**
+- Ensure you've attached an input dataset to your analysis in Benchling
+- Dataset must have the required columns (see data format above)
 
 ### Data Flow
 
@@ -279,7 +215,7 @@ source("local_test.R")
 ## Usage
 
 ### Main Script Files
-* `get_dataframe.R` - Pulls input dataset from Benchling using `.Renviron` configuration
+* `get_dataframe.R` - Pulls input dataset from Benchling using analysis key
 * `results_analysis.R` - Performs IC50 calculation, creates plot, and uploads to Benchling
 * `app.R` - Full-featured Shiny web app with UI for IC50 analysis
 * `utils.R` - Shared utility functions for IC50 calculation and plotting
@@ -298,8 +234,8 @@ source('results_analysis.R')
 ```
 
 ⚠️ **Important:**
-- Configure `.Renviron` with your client ID and secret first
 - Scripts must run sequentially in the same R session
-- The script will prompt you for the analysis key (it changes per analysis)
+- The script will prompt you for the analysis key
+- Analysis keys contain JWT tokens that may expire - regenerate if needed
 
 Once you're confident with the workflow, these techniques can be applied to more robust applications using tools like Shiny.
