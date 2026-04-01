@@ -3,14 +3,14 @@ library(shiny)
 library(shinythemes)
 library(httr)
 library(jsonlite)
-library(drc)
 library(base64enc)
 library(digest)
 library(shinycssloaders)
 library(dplyr)
-library(plotly)
 library(htmlwidgets)
-library(pracma)
+
+# Source utility functions
+source("utils.R")
 
 # Load credentials from .Renviron
 client_id     <- Sys.getenv("BENCHLING_CLIENT_ID")
@@ -141,55 +141,29 @@ server <- function(input, output) {
     mort_48h_col <- grep("Mortality\\.48h|Mortality.48h",
                          names(df), ignore.case = TRUE, value = TRUE)[1]
 
-    # Calculate IC50 for 24h
-    formula_24 <- as.formula(paste(mort_24h_col, "~", conc_col))
-    model_24h <- drm(formula_24, data = df,
-                     fct = LL.4(fixed = c(NA, 0, 100, NA),
-                                names = c("Slope", "LS Inferior", "LS Superior", "IC50")))
+    # Calculate IC50 for 24h using utility function
+    result_24 <- calculate_ic50(df, conc_col, mort_24h_col)
+    IC50_24 <- result_24$ic50
+    slope_24 <- result_24$slope
 
-    summary_24 <- summary(model_24h)
-    IC50_24 <- round(summary_24$coefficients[2], 2)
-    slope_24 <- round(summary_24$coefficients[1], 2)
+    # Calculate IC50 for 48h using utility function
+    result_48 <- calculate_ic50(df, conc_col, mort_48h_col)
+    IC50_48 <- result_48$ic50
+    slope_48 <- result_48$slope
 
-    # Calculate IC50 for 48h
-    formula_48 <- as.formula(paste(mort_48h_col, "~", conc_col))
-    model_48h <- drm(formula_48, data = df,
-                     fct = LL.4(fixed = c(NA, 0, 100, NA),
-                                names = c("Slope", "LS Inferior", "LS Superior", "IC50")))
-
-    summary_48 <- summary(model_48h)
-    IC50_48 <- round(summary_48$coefficients[2], 2)
-    slope_48 <- round(summary_48$coefficients[1], 2)
-
-    # Logistic function for plots
-    logistic4 <- function(x, A, B, C, D) {
-      return((A - D) / (1.0 + ((x / C) ** B)) + D)
-    }
-
-    # Create plotly graphs
+    # Create plotly graphs using utility function
     imageName_24 <- "mortality_24h.html"
     File_24 <- tempfile(fileext = ".html")
 
-    plot_24 <- plot_ly(data = df, x = df[[conc_col]], y = df[[mort_24h_col]],
-                       type = "scatter", mode = "markers", name = "Data")
-    plot_24 <- layout(plot_24, xaxis = list(type = "log", title = "Concentration"),
-                      yaxis = list(title = "Mortality 24h (%)"))
-    xs <- linspace(min(df[[conc_col]]), max(df[[conc_col]]), n = 1000)
-    plot_24 <- add_lines(plot_24, x = xs,
-                         y = logistic4(xs, 100, slope_24, IC50_24, 0),
-                         name = "Fitted Curve")
+    plot_24 <- create_ic50_plot(df, conc_col, mort_24h_col, IC50_24, slope_24,
+                                title = "IC50 24h Dose-Response")
     saveWidget(widget = plot_24, file = File_24, selfcontained = TRUE)
 
     imageName_48 <- "mortality_48h.html"
     File_48 <- tempfile(fileext = ".html")
 
-    plot_48 <- plot_ly(data = df, x = df[[conc_col]], y = df[[mort_48h_col]],
-                       type = "scatter", mode = "markers", name = "Data")
-    plot_48 <- layout(plot_48, xaxis = list(type = "log", title = "Concentration"),
-                      yaxis = list(title = "Mortality 48h (%)"))
-    plot_48 <- add_lines(plot_48, x = xs,
-                         y = logistic4(xs, 100, slope_48, IC50_48, 0),
-                         name = "Fitted Curve")
+    plot_48 <- create_ic50_plot(df, conc_col, mort_48h_col, IC50_48, slope_48,
+                                title = "IC50 48h Dose-Response")
     saveWidget(widget = plot_48, file = File_48, selfcontained = TRUE)
 
     # Upload files to Benchling

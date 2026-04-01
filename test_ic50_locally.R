@@ -3,10 +3,10 @@
 # This script tests the core IC50 calculation and plotting logic without Benchling API
 ##########################################################################################
 
-library(drc)
-library(plotly)
 library(htmlwidgets)
-library(pracma)
+
+# Source utility functions
+source("utils.R")
 
 # Load the sample data
 df <- read.csv("Mortality IC50.csv")
@@ -24,47 +24,33 @@ print("Data loaded:")
 print(head(df))
 
 ################################################################################
-# Calculate IC50 (same as results_analysis.R)
+# Calculate IC50 using utility function
 ################################################################################
 
-model <- drm(
-  Cell.Mortality.Mortality.24h ~ Cell.Mortality.Concentration,
-  data = df,
-  fct = LL.4(
-    fixed = c(NA, 0, 100, NA),
-    names = c("Slope", "LS Inferior", "LS Superior", "IC50")
-  )
-)
-
-summary_result <- summary(model)
-print("\nIC50 Model Summary:")
-print(summary_result)
-
-# Create an IC50 list composed of value and slope
-IC50_result <- list(
-  value = round(summary_result$coefficients[2], 2),
-  slope = round(summary_result$coefficients[1], 2)
+result <- calculate_ic50(
+  df,
+  concentration_col = "Cell.Mortality.Concentration",
+  mortality_col = "Cell.Mortality.Mortality.24h"
 )
 
 print("\nIC50 Results:")
-print(paste("IC50 Value:", IC50_result$value))
-print(paste("Slope:", IC50_result$slope))
+print(paste("IC50 Value:", result$ic50))
+print(paste("Slope:", result$slope))
+print(paste("Std Error:", result$std_error))
+print(paste("t-value:", result$t_value))
+print(paste("p-value:", result$p_value))
 
 ################################################################################
-# Create results dataframe (same as results_analysis.R)
+# Create results dataframe
 ################################################################################
 
 cell         <- c(df$Cell.Line.Name[1])
 hours        <- c(24)
 fit_function <- c('LL.4')
-IC50         <- c(round(summary_result$coefficients[2], 2))
-std          <- c(round(summary_result$coefficients[4], 2))
-t_Value      <- c(round(summary_result$coefficients[6], 2))
-p_Value      <- summary_result$coefficients[8]
-
-# Transform p-Value to scientific notation
-formatC(p_Value, format = "e", digits = 4)
-p_Value <- signif(p_Value, digits = 3)
+IC50         <- c(result$ic50)
+std          <- c(result$std_error)
+t_Value      <- c(result$t_value)
+p_Value      <- result$p_value
 
 # Create CSV dataframe
 csv_df <- data.frame(cell, hours, fit_function, IC50, std, t_Value, p_Value)
@@ -77,43 +63,16 @@ write.csv(csv_df, "test_mortality_results.csv", row.names = FALSE)
 print("\nResults saved to: test_mortality_results.csv")
 
 ################################################################################
-# Create plot (same as results_analysis.R)
+# Create plot using utility function
 ################################################################################
 
-# 4 parameter Logistic function plot curve
-logistic4 <- function(x, A, B, C, D) {
-  return((A - D) / (1.0 + ((x / C) ** B)) + D)
-}
-
-# Use plotly to plot the IC50
-plot <- plot_ly(
-  data = df,
-  x = df$Cell.Mortality.Concentration,
-  y = df$Cell.Mortality.Mortality.24h,
-  type = "scatter",
-  mode = "markers",
-  name = "Observed Data"
-)
-
-plot <- layout(
-  plot,
-  xaxis = list(type = "log", title = "Concentration"),
-  yaxis = list(title = "Mortality 24h (%)"),
-  title = "IC50 Dose-Response Curve"
-)
-
-xs <- linspace(
-  min(df$Cell.Mortality.Concentration),
-  max(df$Cell.Mortality.Concentration),
-  n = 1000
-)
-
-plot <- add_lines(
-  plot,
-  line = list(shape = "scatter"),
-  x = xs,
-  y = logistic4(xs, 100, IC50_result$slope, IC50_result$value, 0),
-  name = "Fitted Curve"
+plot <- create_ic50_plot(
+  df,
+  concentration_col = "Cell.Mortality.Concentration",
+  mortality_col = "Cell.Mortality.Mortality.24h",
+  ic50_value = result$ic50,
+  slope = result$slope,
+  title = "IC50 Dose-Response Curve (Local Test)"
 )
 
 # Save html file
