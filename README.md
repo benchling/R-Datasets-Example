@@ -40,7 +40,6 @@ See `examples/README.md` for detailed learning objectives.
 * `get_dataframe.R` - Pulls input dataset from Benchling using `.Renviron` configuration
 * `results_analysis.R` - Performs IC50 calculation, creates plot, and uploads to Benchling
 * `app.R` - Full-featured Shiny web app with UI for IC50 analysis
-* `test_ic50_locally.R` - Test IC50 calculation without Benchling (uses `Mortality IC50.csv`)
 * `utils.R` - Shared utility functions for IC50 calculation and plotting
 
 ### Production Usage
@@ -54,11 +53,6 @@ shiny::runApp("app.R")  # Opens web interface
 ```r
 source('get_dataframe.R')     # Will prompt for analysis key
 source('results_analysis.R')
-```
-
-**Option 3: Local Testing Only**
-```bash
-Rscript test_ic50_locally.R      # No Benchling credentials needed
 ```
 
 ⚠️ **Important:**

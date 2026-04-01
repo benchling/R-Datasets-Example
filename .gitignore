@@ -11,11 +11,16 @@ CLAUDE.md
 *.rda
 *.rds
 
-# Output files from scripts
+# Output files from scripts (root level)
 mortality.csv
 mortality_24h.html
-test_mortality_results.csv
-test_mortality_24h.html
+mortality_48h.html
+
+# Output files from examples
+examples/example_1_output.html
+examples/example_1_summary.csv
+examples/*.html
+examples/*.csv
 
 # RStudio project files
 .Rproj.user/
