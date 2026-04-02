@@ -12,6 +12,28 @@ Provided for educational purposes only; not for production use.
 4. **Get Analysis Key:** Generate key from your analysis (format: `ana_XXXXX:eyJhbGc...`)
 5. **Run the workflow:** The script will prompt for your analysis key - that's it!
 
+## Authentication Methods
+
+This repository uses **Analysis Key (JWT) authentication** by default - perfect for learning and quick workflows.
+
+### Analysis Key (JWT) - Default ✅
+**Best for:** Learning, demos, workflows under 10 minutes
+
+- ✅ **Simple:** Just paste your analysis key
+- ✅ **User-attributable:** Actions are tied to the person who generated the key
+- ⚠️ **Expires after 10 minutes:** If your workflow takes longer, it will fail
+- ⚠️ **Analysis-specific:** Each analysis has its own key
+
+### Benchling App (OAuth2) - Alternative
+**Best for:** Production systems, long-running workflows, processing multiple analyses
+
+- ✅ **Permanent credentials:** No expiration
+- ✅ **Reusable:** Works across all analyses
+- ⚠️ **More setup:** Requires creating a Benchling App
+- ⚠️ **App-attributable:** Actions are tied to the app, not a specific user
+
+**Want to use App credentials?** See commented code blocks in `get_dataframe.R` and `app.R` with step-by-step instructions. Also see [Benchling Apps Guide](https://docs.benchling.com/docs/getting-started-benchling-apps).
+
 📖 **Detailed Setup Instructions** (click to expand)
 
 ### Prerequisites

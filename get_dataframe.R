@@ -7,7 +7,29 @@ library(jsonlite)
 library(base64enc)
 
 ################################################################################
-# Get Analysis Key (Only Credential Needed!)
+# AUTHENTICATION: Choose Your Approach
+################################################################################
+#
+# This script supports two authentication methods:
+#
+# 1. ANALYSIS KEY (JWT) - Default, recommended for learning
+#    ✓ Simple - just one credential
+#    ✓ User-attributable (actions tied to who generated the key)
+#    ✗ Expires after 10 minutes
+#    ✗ Specific to one analysis
+#
+# 2. BENCHLING APP (OAuth2) - For production/long-running workflows
+#    ✓ Permanent credentials (no expiration)
+#    ✓ Works across multiple analyses
+#    ✗ Requires creating a Benchling App
+#    ✗ App-attributable (not tied to specific user)
+#
+# To switch to App credentials: Comment out the JWT section below and
+# uncomment the OAuth2 section that follows it.
+################################################################################
+
+################################################################################
+# Option 1: Analysis Key Authentication (JWT) - CURRENT DEFAULT
 ################################################################################
 
 # Check if analysis key is in environment (optional)
@@ -19,7 +41,8 @@ if (analysis_key == "") {
   cat("Enter your Benchling Analysis Key\n")
   cat("========================================\n")
   cat("The analysis key format is: ana_XXXXX:eyJhbGc...\n")
-  cat("You can find this in your Benchling analysis.\n\n")
+  cat("You can find this in your Benchling analysis.\n")
+  cat("Note: JWT tokens expire after 10 minutes.\n\n")
 
   # Prompt for analysis key
   analysis_key <- readline(prompt = "Analysis Key: ")
@@ -33,10 +56,6 @@ if (analysis_key == "") {
 
   cat("\n✓ Analysis key provided\n\n")
 }
-
-################################################################################
-# Parse Analysis Key and Extract Authentication Token
-################################################################################
 
 cat("Parsing analysis key...\n")
 
@@ -71,7 +90,8 @@ tryCatch({
   cat("✓ Analysis key parsed successfully\n")
   cat("  Subdomain:", subdomain, "\n")
   cat("  Analysis ID:", analysis_id, "\n")
-  cat("  Authentication: Using JWT from analysis key\n\n")
+  cat("  Authentication: Using JWT from analysis key (user-attributable)\n")
+  cat("  Token expires: ~10 minutes from generation\n\n")
 
 }, error = function(e) {
   stop(paste(
@@ -81,6 +101,66 @@ tryCatch({
     sep = "\n"
   ))
 })
+
+################################################################################
+# Option 2: Benchling App Authentication (OAuth2) - COMMENTED OUT BY DEFAULT
+################################################################################
+#
+# Use this approach for:
+# - Long-running workflows (>10 minutes)
+# - Production systems
+# - Workflows that process multiple analyses
+#
+# Prerequisites:
+# 1. Create a Benchling App: https://docs.benchling.com/docs/getting-started-benchling-apps
+# 2. Grant permissions: analyses:read/write, data-frames:read/write, files:read/write
+# 3. Create .Renviron file with:
+#    BENCHLING_CLIENT_ID=your_client_id
+#    BENCHLING_CLIENT_SECRET=your_client_secret
+#    BENCHLING_TENANT_SUBDOMAIN=your_subdomain
+#
+# To use: Comment out the JWT section above, uncomment the code below.
+#
+# # Load App credentials
+# client_id     <- Sys.getenv("BENCHLING_CLIENT_ID")
+# client_secret <- Sys.getenv("BENCHLING_CLIENT_SECRET")
+# subdomain     <- Sys.getenv("BENCHLING_TENANT_SUBDOMAIN")
+#
+# if (client_id == "" || client_secret == "" || subdomain == "") {
+#   stop("Missing Benchling App credentials! Please set BENCHLING_CLIENT_ID, BENCHLING_CLIENT_SECRET, and BENCHLING_TENANT_SUBDOMAIN in .Renviron")
+# }
+#
+# # Prompt for analysis ID only (not full key)
+# if (analysis_key == "") {
+#   cat("\nEnter Analysis ID (e.g., ana_XXXXX): ")
+#   analysis_id <- readline()
+# } else {
+#   # Extract ID from analysis key if provided
+#   analysis_id <- gsub(":.*$", "", analysis_key)
+# }
+#
+# # Generate OAuth2 bearer token
+# cat("Authenticating with Benchling App credentials...\n")
+# token_url <- paste0("https://", subdomain, ".benchling.com/api/v2/token")
+# token_request <- httr::POST(
+#   url = token_url,
+#   body = paste0("client_id=", client_id,
+#                 "&client_secret=", client_secret,
+#                 "&grant_type=client_credentials"),
+#   httr::accept('application/json'),
+#   httr::content_type('application/x-www-form-urlencoded')
+# )
+#
+# if (token_request$status_code != 200) {
+#   stop("OAuth2 authentication failed! Check your client_id and client_secret.")
+# }
+#
+# request_body <- jsonlite::fromJSON(rawToChar(token_request$content))
+# access_token <- request_body$access_token
+#
+# cat("✓ OAuth2 authentication successful (app-attributable)\n")
+# cat("  Token expires in:", request_body$expires_in, "seconds\n\n")
+################################################################################
 
 ###############################################################
 # Use the Get analysis endpoint and retrieve the dataframe id

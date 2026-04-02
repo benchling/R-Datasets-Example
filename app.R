@@ -47,7 +47,20 @@ ui <- fluidPage(theme = shinytheme("cerulean"),
 # Define server function
 server <- function(input, output) {
 
-  # Extract subdomain from analysis key
+  ################################################################################
+  # AUTHENTICATION: This app uses Analysis Key (JWT) by default
+  #
+  # To switch to Benchling App credentials for long-running workflows:
+  # 1. See commented OAuth2 code in get_dataframe.R for the pattern
+  # 2. Load credentials at app startup (before ui definition)
+  # 3. Replace JWT extraction below with OAuth2 token generation
+  # 4. Change UI label from "Analysis Key" to "Analysis ID"
+  #
+  # Current approach: User-attributable, 10-minute expiration
+  # OAuth2 approach: App-attributable, permanent credentials
+  ################################################################################
+
+  # Extract subdomain from analysis key JWT
   subdomain <- reactive({
     split_key <- strsplit(input$DatasetKey, ".", fixed = TRUE)
     payload <- jsonlite::fromJSON(rawToChar(base64decode(split_key[[1]][2])))
@@ -59,10 +72,14 @@ server <- function(input, output) {
   # Get dataset from Benchling
   datasetInput <- reactive({
 
+    # Option 1: Analysis Key (JWT) - CURRENT DEFAULT
     # Parse analysis key to extract JWT token
     key_parts <- strsplit(input$DatasetKey, ":", fixed = TRUE)[[1]]
     analysis_id <- key_parts[1]
     access_token <- key_parts[2]  # JWT token IS the bearer token!
+
+    # Option 2: Benchling App (OAuth2) - See get_dataframe.R for full pattern
+    # Uncomment and adapt OAuth2 code from get_dataframe.R here if needed
 
     # Get analysis
     endpoint <- "/api/v2-beta/analyses/"

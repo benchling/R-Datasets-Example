@@ -1,0 +1,31 @@
+################################################################################
+# Benchling Authentication Configuration
+################################################################################
+#
+# This file is ONLY needed if using Benchling App (OAuth2) authentication
+# for long-running workflows. The default JWT approach doesn't need this.
+#
+# See README.md "Authentication Methods" section for when to use each approach.
+#
+################################################################################
+
+# --------------------------------------------------------------------------
+# Option 1: Analysis Key (JWT) - Default, no configuration needed!
+# --------------------------------------------------------------------------
+# The script prompts for your analysis key when you run it.
+#
+# OPTIONAL: Set this to avoid prompts (useful for automation)
+# BENCHLING_ANALYSIS_KEY=ana_XXXXX:eyJhbGc...
+
+# --------------------------------------------------------------------------
+# Option 2: Benchling App (OAuth2) - For production/long workflows
+# --------------------------------------------------------------------------
+# Prerequisites:
+# 1. Create Benchling App: https://docs.benchling.com/docs/getting-started-benchling-apps
+# 2. Grant permissions: analyses, data-frames, files (read/write)
+# 3. Uncomment OAuth2 code blocks in get_dataframe.R and app.R
+#
+# Then set these values:
+# BENCHLING_CLIENT_ID=your_client_id_here
+# BENCHLING_CLIENT_SECRET=your_client_secret_here
+# BENCHLING_TENANT_SUBDOMAIN=your_subdomain
