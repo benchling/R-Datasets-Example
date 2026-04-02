@@ -211,11 +211,13 @@ create_ic50_plot <- function(df, concentration_col, mortality_col,
   # Parameters: A=100 (upper), B=slope, C=IC50, D=0 (lower)
   ys <- logistic4(xs, 100, slope, ic50_value, 0)
 
-  # Add fitted curve to plot
-  plot <- add_lines(
+  # Add fitted curve to plot (line only, no markers)
+  plot <- add_trace(
     plot,
     x = xs,
     y = ys,
+    type = "scatter",
+    mode = "lines",
     name = "Fitted Curve",
     line = list(
       color = 'rgba(200, 50, 50, 0.8)',
