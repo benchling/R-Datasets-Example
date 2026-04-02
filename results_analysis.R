@@ -448,13 +448,8 @@ cat("  Analysis status:", analysis_body$status, "\n\n")
 
 cat("Cleaning up temporary files...\n")
 
-# Delete temporary files
-if (file.exists(csv_file)) file.remove(csv_file)
-if (file.exists(image_file_24h)) file.remove(image_file_24h)
-if (file.exists(image_file_48h)) file.remove(image_file_48h)
-
-# Remove tmp directory if empty
-if (length(list.files(tmp_dir)) == 0) {
+# Delete tmp directory and all contents
+if (dir.exists(tmp_dir)) {
   unlink(tmp_dir, recursive = TRUE)
 }
 
