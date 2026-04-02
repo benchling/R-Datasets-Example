@@ -8,9 +8,11 @@ Provided for educational purposes only; not for production use.
 
 1. **Install R 4.5.3+** (if not already installed)
 2. **Install dependencies:** `Rscript -e "renv::restore()"`
-3. **Create Analysis:** [Create an analysis](https://help.benchling.com/hc/en-us/articles/15298157390861) in Benchling with input dataset
-4. **Get Analysis Key:** In your analysis, click **"Connect with external tool"** → **"Copy Analysis Key"**
-5. **Run the workflow:** The script will prompt for your analysis key - that's it!
+3. **Create Analysis:** [Create an analysis](https://help.benchling.com/hc/en-us/articles/15298157390861) in Benchling
+4. **Upload Sample Data:** Attach `examples/sample_ic50_data.csv` as an input dataset to your analysis
+   - **Note:** In production usage, this would be an existing dataset or results table from your experiments
+5. **Get Analysis Key:** In your analysis, click **"Connect with external tool"** → **"Copy Analysis Key"**
+6. **Run the workflow:** The script will prompt for your analysis key - that's it!
 
 ## Authentication Methods
 
@@ -60,12 +62,14 @@ Analyses are where you'll attach input datasets and receive output results.
   - **Description:** Optional, explains what this analysis does
 3. **Attach Input Dataset:**
   - Click **"Add Input"** → **"Dataset"**
-  - Select or upload a CSV dataset with your mortality data
+  - **For this example:** Upload `examples/sample_ic50_data.csv` from this repository
+  - **For production use:** Select an existing dataset or results table from your experiments
   - **Required columns:**
     - `Cell.Mortality.Concentration` - Drug concentration values
     - `Cell.Mortality.Mortality.24h` - Mortality percentage at 24 hours
     - `Cell.Line.Name` - Cell line identifier
-     **Example data format:**
+  
+  **Example data format:**
 4. **Get the Analysis Key:**
   - In your analysis, click **"Connect with external tool"**
   - In the popup window, click **"Copy Analysis Key"**
