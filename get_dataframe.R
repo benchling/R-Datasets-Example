@@ -31,6 +31,7 @@ library(base64enc)
 ################################################################################
 # Option 1: Analysis Key Authentication (JWT) - CURRENT DEFAULT
 ################################################################################
+### START: JWT AUTHENTICATION (Comment out this entire section if using OAuth2) ###
 
 # Check if analysis key is in environment (optional)
 analysis_key <- Sys.getenv("BENCHLING_ANALYSIS_KEY")
@@ -102,9 +103,12 @@ tryCatch({
   ))
 })
 
+### END: JWT AUTHENTICATION ###
+
 ################################################################################
 # Option 2: Benchling App Authentication (OAuth2) - COMMENTED OUT BY DEFAULT
 ################################################################################
+### START: OAUTH2 AUTHENTICATION (Uncomment this entire section if using OAuth2) ###
 #
 # Use this approach for:
 # - Long-running workflows (>10 minutes)
@@ -160,6 +164,8 @@ tryCatch({
 #
 # cat("✓ OAuth2 authentication successful (app-attributable)\n")
 # cat("  Token expires in:", request_body$expires_in, "seconds\n\n")
+#
+### END: OAUTH2 AUTHENTICATION ###
 ################################################################################
 
 ###############################################################

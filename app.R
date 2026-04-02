@@ -53,12 +53,15 @@ server <- function(input, output) {
   # To switch to Benchling App credentials for long-running workflows:
   # 1. See commented OAuth2 code in get_dataframe.R for the pattern
   # 2. Load credentials at app startup (before ui definition)
-  # 3. Replace JWT extraction below with OAuth2 token generation
-  # 4. Change UI label from "Analysis Key" to "Analysis ID"
+  # 3. Comment out the JWT sections below (marked with START/END)
+  # 4. Uncomment and adapt OAuth2 code from get_dataframe.R
+  # 5. Change UI label from "Analysis Key" to "Analysis ID"
   #
   # Current approach: User-attributable, 10-minute expiration
   # OAuth2 approach: App-attributable, permanent credentials
   ################################################################################
+
+  ### START: JWT AUTHENTICATION (Comment out these sections if using OAuth2) ###
 
   # Extract subdomain from analysis key JWT
   subdomain <- reactive({
@@ -72,14 +75,16 @@ server <- function(input, output) {
   # Get dataset from Benchling
   datasetInput <- reactive({
 
-    # Option 1: Analysis Key (JWT) - CURRENT DEFAULT
     # Parse analysis key to extract JWT token
     key_parts <- strsplit(input$DatasetKey, ":", fixed = TRUE)[[1]]
     analysis_id <- key_parts[1]
     access_token <- key_parts[2]  # JWT token IS the bearer token!
 
-    # Option 2: Benchling App (OAuth2) - See get_dataframe.R for full pattern
-    # Uncomment and adapt OAuth2 code from get_dataframe.R here if needed
+    ### END: JWT AUTHENTICATION ###
+
+    ### START: OAUTH2 AUTHENTICATION (Uncomment and adapt from get_dataframe.R if needed) ###
+    # See get_dataframe.R lines 108-167 for the complete OAuth2 implementation pattern
+    ### END: OAUTH2 AUTHENTICATION ###
 
     # Get analysis
     endpoint <- "/api/v2-beta/analyses/"
