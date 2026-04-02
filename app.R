@@ -15,7 +15,7 @@ source("utils.R")
 ################################################################################
 # AUTHENTICATION CONFIGURATION - Set your method here
 ################################################################################
-USE_OAUTH2 <- TRUE  # Set to FALSE for JWT (default), TRUE for OAuth2
+USE_OAUTH2 <- FALSE  # Set to FALSE for JWT (default), TRUE for OAuth2
 
 # OAuth2 credentials (only used if USE_OAUTH2 = TRUE)
 if (USE_OAUTH2) {
