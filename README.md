@@ -10,7 +10,7 @@ Provided for educational purposes only; not for production use.
 2. **Install dependencies:** `Rscript -e "renv::restore()"`
 3. **Create Analysis:** [Create an analysis](https://help.benchling.com/hc/en-us/articles/15298157390861) in Benchling
 4. **Upload Sample Data:** Attach `examples/sample_ic50_data.csv` as an input dataset to your analysis
-   - **Note:** In production usage, this would be an existing dataset or results table from your experiments
+  - **Note:** In production usage, this would be an existing dataset or results table from your experiments
 5. **Get Analysis Key:** In your analysis, click **"Connect with external tool"** → **"Copy Analysis Key"**
 6. **Run the workflow:** The script will prompt for your analysis key - that's it!
 
@@ -40,7 +40,7 @@ The JWT token (part after the colon) contains the authentication credentials and
 - ⚠️ **More setup:** Requires creating a Benchling App
 - ⚠️ **App-attributable:** Actions are tied to the app, not a specific user
 
-**Want to use App credentials?** See commented code blocks in `get_dataframe.R` and `app.R` with step-by-step instructions. Also see [Benchling Apps Guide](https://docs.benchling.com/docs/getting-started-benchling-apps).
+**Want to use App credentials?** Set `USE_OAUTH2 <- TRUE` at the top of `get_dataframe.R` (line 12) and/or `app.R` (line 17). See [Benchling Apps Guide](https://docs.benchling.com/docs/getting-started-benchling-apps) for setup.
 
 📖 **Detailed Setup Instructions** (click to expand)
 
@@ -68,7 +68,6 @@ Analyses are where you'll attach input datasets and receive output results.
     - `Cell.Mortality.Concentration` - Drug concentration values
     - `Cell.Mortality.Mortality.24h` - Mortality percentage at 24 hours
     - `Cell.Line.Name` - Cell line identifier
-  
   **Example data format:**
 4. **Get the Analysis Key:**
   - In your analysis, click **"Connect with external tool"**
@@ -106,7 +105,7 @@ head(df) # Check data loaded correctly
 source('results_analysis.R')
 ```
 
-**Option B: Interactive R**
+**Option B: Script Based Execution in Interactive R Session**
 
 ```r
 source('get_dataframe.R')
@@ -121,7 +120,7 @@ export BENCHLING_ANALYSIS_KEY="ana_XXXXX:eyJhbGc..."
 Rscript -e "source('get_dataframe.R'); source('results_analysis.R')"
 ```
 
-**Option D: Shiny Web App (Easiest)**
+**Option D: Shiny Web App (Easiest) from Interactive R Session**
 
 ```r
 shiny::runApp("app.R")
