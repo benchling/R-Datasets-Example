@@ -44,8 +44,7 @@ library(pracma)
 #
 # Example:
 #   df <- read.csv("examples/sample_ic50_data.csv")
-#   names(df) <- c("Concentration", "Mortality_24h", "Mortality_48h")
-#   result <- calculate_ic50(df, "Concentration", "Mortality_24h")
+#   result <- calculate_ic50(df, "Cell.Mortality.Concentration", "Cell.Mortality.Mortality.24h")
 #   print(paste("IC50:", result$ic50))
 #   print(paste("p-value:", result$p_value))
 ################################################################################
@@ -146,8 +145,8 @@ calculate_ic50 <- function(df, concentration_col, mortality_col) {
 #     D = lower limit (0)
 #
 # Example:
-#   result <- calculate_ic50(df, "Concentration", "Mortality_24h")
-#   plot <- create_ic50_plot(df, "Concentration", "Mortality_24h",
+#   result <- calculate_ic50(df, "Cell.Mortality.Concentration", "Cell.Mortality.Mortality.24h")
+#   plot <- create_ic50_plot(df, "Cell.Mortality.Concentration", "Cell.Mortality.Mortality.24h",
 #                            result$ic50, result$slope)
 #   htmlwidgets::saveWidget(plot, "ic50_plot.html", selfcontained = TRUE)
 ################################################################################

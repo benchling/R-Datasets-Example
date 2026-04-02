@@ -43,13 +43,9 @@ if (file.exists("sample_ic50_data.csv")) {
   stop("Cannot find 'sample_ic50_data.csv' - please run from project root or examples/ directory")
 }
 
-# The CSV has simple column names, so we'll rename them to a standard format
-# This is a common data preparation step
-names(df) <- c("Concentration", "Mortality_24h", "Mortality_48h")
-
 cat("✓ Data loaded successfully\n")
 cat("  Observations:", nrow(df), "\n")
-cat("  Concentration range:", min(df$Concentration), "-", max(df$Concentration), "µg/ml\n")
+cat("  Concentration range:", min(df$Cell.Mortality.Concentration), "-", max(df$Cell.Mortality.Concentration), "µg/ml\n")
 cat("  Columns:", paste(names(df), collapse = ", "), "\n\n")
 
 # Display first few rows to understand the data structure
@@ -74,8 +70,8 @@ cat("  Estimating: IC50 and Slope\n\n")
 
 result <- calculate_ic50(
   df,
-  concentration_col = "Concentration",
-  mortality_col = "Mortality_24h"
+  concentration_col = "Cell.Mortality.Concentration",
+  mortality_col = "Cell.Mortality.Mortality.24h"
 )
 
 cat("✓ IC50 calculation complete!\n\n")
@@ -112,8 +108,8 @@ cat("STEP 3: Creating interactive plot...\n")
 
 plot <- create_ic50_plot(
   df,
-  concentration_col = "Concentration",
-  mortality_col = "Mortality_24h",
+  concentration_col = "Cell.Mortality.Concentration",
+  mortality_col = "Cell.Mortality.Mortality.24h",
   ic50_value = result$ic50,
   slope = result$slope,
   title = "IC50 Dose-Response Curve (Local Test)"
