@@ -33,6 +33,12 @@ if (length(missing_vars) > 0) {
 cat("✓ All required variables present\n")
 cat("  Dataset:", nrow(df), "rows x", ncol(df), "columns\n\n")
 
+# Create tmp directory for temporary files
+tmp_dir <- "tmp"
+if (!dir.exists(tmp_dir)) {
+  dir.create(tmp_dir)
+}
+
 # Verify required columns exist
 required_cols <- c("Cell.Mortality.Concentration", "Cell.Mortality.Mortality.24h", "Cell.Mortality.Mortality.48h")
 missing_cols <- required_cols[!required_cols %in% names(df)]
@@ -105,10 +111,9 @@ cat("✓ Results dataframe created (24h and 48h)\n\n")
 
 cat("Uploading results dataframe to Benchling...\n")
 
-# Save CSV on local path
+# Save CSV to tmp directory
 csv_name <- "mortality.csv"
-path     <- dirname(rstudioapi::getSourceEditorContext()$path)
-csv_file <- paste(path, '/', csv_name, sep = "")
+csv_file <- file.path(tmp_dir, csv_name)
 write.csv(csv_df, csv_file, row.names = FALSE)
 
 ############ Use the POST dataframe endpoint to create a new dataframe ############
@@ -197,12 +202,11 @@ cat("✓ Results dataframe uploaded (ID:", result_dataframe_id, ")\n\n")
 
 cat("Creating interactive plots...\n")
 
-# Set Image Names and Paths
+# Set Image Names and Paths (save to tmp directory)
 image_name_24h <- "mortality_24h.html"
 image_name_48h <- "mortality_48h.html"
-path           <- dirname(rstudioapi::getSourceEditorContext()$path)
-image_file_24h <- paste(path, '/', image_name_24h, sep = "")
-image_file_48h <- paste(path, '/', image_name_48h, sep = "")
+image_file_24h <- file.path(tmp_dir, image_name_24h)
+image_file_48h <- file.path(tmp_dir, image_name_48h)
 
 # Create 24h plot
 plot_24h <- create_ic50_plot(
@@ -437,6 +441,24 @@ analysis_body <- jsonlite::fromJSON(rawToChar(analysis_request$content))
 
 cat("✓ Outputs attached to analysis\n")
 cat("  Analysis status:", analysis_body$status, "\n\n")
+
+################################################################################
+# Clean up temporary files
+################################################################################
+
+cat("Cleaning up temporary files...\n")
+
+# Delete temporary files
+if (file.exists(csv_file)) file.remove(csv_file)
+if (file.exists(image_file_24h)) file.remove(image_file_24h)
+if (file.exists(image_file_48h)) file.remove(image_file_48h)
+
+# Remove tmp directory if empty
+if (length(list.files(tmp_dir)) == 0) {
+  unlink(tmp_dir, recursive = TRUE)
+}
+
+cat("✓ Temporary files cleaned up\n\n")
 
 ################################################################################
 # Success Summary
