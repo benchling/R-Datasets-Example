@@ -12,6 +12,23 @@ library(htmlwidgets)
 # Source utility functions
 source("utils.R")
 
+################################################################################
+# AUTHENTICATION CONFIGURATION - Set your method here
+################################################################################
+USE_OAUTH2 <- TRUE  # Set to FALSE for JWT (default), TRUE for OAuth2
+
+# OAuth2 credentials (only used if USE_OAUTH2 = TRUE)
+if (USE_OAUTH2) {
+  client_id     <- Sys.getenv("BENCHLING_CLIENT_ID")
+  client_secret <- Sys.getenv("BENCHLING_CLIENT_SECRET")
+  subdomain_fixed <- Sys.getenv("BENCHLING_TENANT_SUBDOMAIN")
+
+  if (client_id == "" || client_secret == "" || subdomain_fixed == "") {
+    stop("OAuth2 enabled but credentials missing! Set BENCHLING_CLIENT_ID, BENCHLING_CLIENT_SECRET, and BENCHLING_TENANT_SUBDOMAIN in .Renviron")
+  }
+}
+################################################################################
+
 # Define UI
 ui <- fluidPage(theme = shinytheme("cerulean"),
 
@@ -47,44 +64,50 @@ ui <- fluidPage(theme = shinytheme("cerulean"),
 # Define server function
 server <- function(input, output) {
 
-  ################################################################################
-  # AUTHENTICATION: This app uses Analysis Key (JWT) by default
-  #
-  # To switch to Benchling App credentials for long-running workflows:
-  # 1. See commented OAuth2 code in get_dataframe.R for the pattern
-  # 2. Load credentials at app startup (before ui definition)
-  # 3. Comment out the JWT sections below (marked with START/END)
-  # 4. Uncomment and adapt OAuth2 code from get_dataframe.R
-  # 5. Change UI label from "Analysis Key" to "Analysis ID"
-  #
-  # Current approach: User-attributable, 10-minute expiration
-  # OAuth2 approach: App-attributable, permanent credentials
-  ################################################################################
-
-  ### START: JWT AUTHENTICATION (Comment out these sections if using OAuth2) ###
-
-  # Extract subdomain from analysis key JWT
+  # Extract subdomain
   subdomain <- reactive({
-    split_key <- strsplit(input$DatasetKey, ".", fixed = TRUE)
-    payload <- jsonlite::fromJSON(rawToChar(base64decode(split_key[[1]][2])))
-    subdomain_raw <- payload$aud
-    # Remove .benchling.com if present
-    gsub("\\.benchling\\.com$", "", subdomain_raw)
+    if (USE_OAUTH2) {
+      # OAuth2: use fixed subdomain from credentials
+      subdomain_fixed
+    } else {
+      # JWT: extract from analysis key
+      split_key <- strsplit(input$DatasetKey, ".", fixed = TRUE)
+      payload <- jsonlite::fromJSON(rawToChar(base64decode(split_key[[1]][2])))
+      subdomain_raw <- payload$aud
+      gsub("\\.benchling\\.com$", "", subdomain_raw)
+    }
   })
 
   # Get dataset from Benchling
   datasetInput <- reactive({
 
-    # Parse analysis key to extract JWT token
+    # Extract analysis ID from key
     key_parts <- strsplit(input$DatasetKey, ":", fixed = TRUE)[[1]]
     analysis_id <- key_parts[1]
-    access_token <- key_parts[2]  # JWT token IS the bearer token!
 
-    ### END: JWT AUTHENTICATION ###
+    # Get access token based on auth method
+    if (USE_OAUTH2) {
+      # OAuth2: Generate token from app credentials
+      token_url <- paste0("https://", subdomain_fixed, ".benchling.com/api/v2/token")
+      token_request <- httr::POST(
+        url = token_url,
+        body = paste0("client_id=", client_id,
+                      "&client_secret=", client_secret,
+                      "&grant_type=client_credentials"),
+        httr::accept('application/json'),
+        httr::content_type('application/x-www-form-urlencoded')
+      )
 
-    ### START: OAUTH2 AUTHENTICATION (Uncomment and adapt from get_dataframe.R if needed) ###
-    # See get_dataframe.R lines 108-167 for the complete OAuth2 implementation pattern
-    ### END: OAUTH2 AUTHENTICATION ###
+      if (token_request$status_code != 200) {
+        stop("OAuth2 authentication failed!")
+      }
+
+      request_body <- jsonlite::fromJSON(rawToChar(token_request$content))
+      access_token <- request_body$access_token
+    } else {
+      # JWT: Use token from analysis key
+      access_token <- key_parts[2]
+    }
 
     # Get analysis
     endpoint <- "/api/v2-beta/analyses/"
