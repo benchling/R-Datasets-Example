@@ -34,7 +34,7 @@ cat("✓ All required variables present\n")
 cat("  Dataset:", nrow(df), "rows x", ncol(df), "columns\n\n")
 
 # Verify required columns exist
-required_cols <- c("Cell.Mortality.Concentration", "Cell.Mortality.Mortality.24h")
+required_cols <- c("Cell.Mortality.Concentration", "Cell.Mortality.Mortality.24h", "Cell.Mortality.Mortality.48h")
 missing_cols <- required_cols[!required_cols %in% names(df)]
 
 if (length(missing_cols) > 0) {
@@ -49,17 +49,29 @@ if (length(missing_cols) > 0) {
 # Calculate IC50 using utility function
 ################################################################################
 
-cat("Calculating IC50...\n")
+cat("Calculating IC50 for 24h data...\n")
 
-result <- calculate_ic50(
+result_24h <- calculate_ic50(
   df,
   concentration_col = "Cell.Mortality.Concentration",
   mortality_col = "Cell.Mortality.Mortality.24h"
 )
 
-cat("✓ IC50 calculation complete\n")
-cat("  IC50 Value:", result$ic50, "\n")
-cat("  Slope:", result$slope, "\n\n")
+cat("✓ 24h IC50 calculation complete\n")
+cat("  IC50 Value:", result_24h$ic50, "\n")
+cat("  Slope:", result_24h$slope, "\n\n")
+
+cat("Calculating IC50 for 48h data...\n")
+
+result_48h <- calculate_ic50(
+  df,
+  concentration_col = "Cell.Mortality.Concentration",
+  mortality_col = "Cell.Mortality.Mortality.48h"
+)
+
+cat("✓ 48h IC50 calculation complete\n")
+cat("  IC50 Value:", result_48h$ic50, "\n")
+cat("  Slope:", result_48h$slope, "\n\n")
 
 ################################################################################
 # Create Results Dataframe
@@ -68,24 +80,24 @@ cat("  Slope:", result$slope, "\n\n")
 cat("Preparing results dataframe...\n")
 
 # Extract cell line name (use first value, or default if not present)
-cell <- if ("Cell.Line.Name" %in% names(df)) {
-  c(df$Cell.Line.Name[1])
+cell_line <- if ("Cell.Line.Name" %in% names(df)) {
+  df$Cell.Line.Name[1]
 } else {
   "Unknown"
 }
 
-hours        <- c(24)
-fit_function <- c('LL.4')
-IC50         <- c(result$ic50)
-std          <- c(result$std_error)
-t_Value      <- c(result$t_value)
-p_Value      <- result$p_value
+# Create dataframe with both 24h and 48h results
+csv_df <- data.frame(
+  cell = c(cell_line, cell_line),
+  hours = c(24, 48),
+  fit_function = c('LL.4', 'LL.4'),
+  IC50 = c(result_24h$ic50, result_48h$ic50),
+  std = c(result_24h$std_error, result_48h$std_error),
+  t_Value = c(result_24h$t_value, result_48h$t_value),
+  p_Value = c(result_24h$p_value, result_48h$p_value)
+)
 
-# create CSV dataframe
-csv_df <-
-  data.frame(cell, hours, fit_function, IC50, std, t_Value, p_Value)
-
-cat("✓ Results dataframe created\n\n")
+cat("✓ Results dataframe created (24h and 48h)\n\n")
 
 ##########################################################################################
 # Calculate result dataframe and send to Benchling S3 Bucket
@@ -180,42 +192,67 @@ dataframe_request <-
 cat("✓ Results dataframe uploaded (ID:", result_dataframe_id, ")\n\n")
 
 ################################################################################
-# Create interactive plot using utility function
+# Create interactive plots using utility function
 ################################################################################
 
-cat("Creating interactive plot...\n")
+cat("Creating interactive plots...\n")
 
-# Set Image Name and Path
-image_name <- "mortality_24h.html"
-path       <- dirname(rstudioapi::getSourceEditorContext()$path)
-image_file <- paste(path, '/', image_name, sep = "")
+# Set Image Names and Paths
+image_name_24h <- "mortality_24h.html"
+image_name_48h <- "mortality_48h.html"
+path           <- dirname(rstudioapi::getSourceEditorContext()$path)
+image_file_24h <- paste(path, '/', image_name_24h, sep = "")
+image_file_48h <- paste(path, '/', image_name_48h, sep = "")
 
-# Create plot using utility function
-plot <- create_ic50_plot(
+# Create 24h plot
+plot_24h <- create_ic50_plot(
   df,
   concentration_col = "Cell.Mortality.Concentration",
   mortality_col = "Cell.Mortality.Mortality.24h",
-  ic50_value = result$ic50,
-  slope = result$slope
+  ic50_value = result_24h$ic50,
+  slope = result_24h$slope,
+  title = "IC50 Dose-Response Curve - 24h"
 )
 
-# Save html file
+# Save 24h plot
 saveWidget(
-  widget = plot,
-  file = image_file,
+  widget = plot_24h,
+  file = image_file_24h,
   selfcontained = TRUE
 )
 
-cat("✓ Plot created and saved locally\n\n")
+cat("✓ 24h plot created and saved locally\n")
+
+# Create 48h plot
+plot_48h <- create_ic50_plot(
+  df,
+  concentration_col = "Cell.Mortality.Concentration",
+  mortality_col = "Cell.Mortality.Mortality.48h",
+  ic50_value = result_48h$ic50,
+  slope = result_48h$slope,
+  title = "IC50 Dose-Response Curve - 48h"
+)
+
+# Save 48h plot
+saveWidget(
+  widget = plot_48h,
+  file = image_file_48h,
+  selfcontained = TRUE
+)
+
+cat("✓ 48h plot created and saved locally\n\n")
 
 ################################################################################
-# Upload Plot to Benchling
+# Upload Plots to Benchling
 ################################################################################
 
-cat("Uploading plot to Benchling...\n")
+cat("Uploading plots to Benchling...\n")
+
+# Upload 24h plot
+cat("  Uploading 24h plot...\n")
 
 ### Create a binary file
-my_data <- readBin(image_file, "raw", 10e6)
+my_data_24h <- readBin(image_file_24h, "raw", 10e6)
 
 ############### Use the POST File endpoint to create a new File ###############
 
@@ -224,71 +261,143 @@ api_path <- "/api/v2-beta/files"
 url      <- paste("https://", subdomain, ".benchling.com", api_path, sep = "")
 
 # Provide name of file as a payload in a list
-file_payload <- list(name = image_name, filename = image_name, folderId = folder_id)
+file_payload_24h <- list(name = image_name_24h, filename = image_name_24h, folderId = folder_id)
 
 # Convert payload to Json format and use POST endpoint to create File
-file_request <-
+file_request_24h <-
   httr::POST(
     url = url,
-    body = toJSON(file_payload, pretty = TRUE, auto_unbox = TRUE),
+    body = toJSON(file_payload_24h, pretty = TRUE, auto_unbox = TRUE),
     httr::accept('application/json'),
     httr::content_type('application/json'),
     httr::add_headers('Authorization' = paste("Bearer", access_token))
   )
 
 # Check for errors
-if (file_request$status_code != 200) {
+if (file_request_24h$status_code != 200) {
   stop(paste(
-    "Failed to create file! Status code:", file_request$status_code,
+    "Failed to create 24h file! Status code:", file_request_24h$status_code,
     sep = ""
   ))
 }
 
 # Use the jsonLite library to read the Json body
-file_body <- jsonlite::fromJSON(rawToChar(file_request$content))
+file_body_24h <- jsonlite::fromJSON(rawToChar(file_request_24h$content))
 
 # Retrieve the file id
-file_id <- file_body$id
+file_id_24h <- file_body_24h$id
 
 # Retrieve S3 PUT url from previous call
-s3_put_url <- file_request$headers$`content-location`
+s3_put_url_24h <- file_request_24h$headers$`content-location`
 
 ####### Use the PUT file endpoint to upload file in a Benchling S3 Bucket ######
 
 # Put file in S3 bucket and add [;x-amz-server-side-encryption': 'AES256'] to the request headers
-s3_file_request <-
+s3_file_request_24h <-
   httr::PUT(
-    url = s3_put_url,
-    body = my_data,
+    url = s3_put_url_24h,
+    body = my_data_24h,
     httr::add_headers('x-amz-server-side-encryption' = 'AES256')
   )
 
 # Check if upload succeeded
-if (s3_file_request$status_code != 200) {
+if (s3_file_request_24h$status_code != 200) {
   stop(paste(
-    "Failed to upload plot to S3! Status code:", s3_file_request$status_code,
+    "Failed to upload 24h plot to S3! Status code:", s3_file_request_24h$status_code,
     sep = ""
   ))
 }
 
 # Change file status to SUCCEEDED after uploading to S3
 api_path <- "/api/v2-beta/files/"
-url <- paste("https://", subdomain, ".benchling.com", api_path, file_id, sep = "")
+url_24h <- paste("https://", subdomain, ".benchling.com", api_path, file_id_24h, sep = "")
 
 # Set Payload list as SUCCEEDED
-file_payload <- list(uploadStatus = 'SUCCEEDED')
+file_payload_24h <- list(uploadStatus = 'SUCCEEDED')
 
 # Convert payload to Json format and use Patch endpoint to mark file upload as completed
-file_request <-
+file_request_24h <-
   httr::PATCH(
-    url = url,
-    body = toJSON(file_payload, pretty = TRUE, auto_unbox = TRUE),
+    url = url_24h,
+    body = toJSON(file_payload_24h, pretty = TRUE, auto_unbox = TRUE),
     httr::accept('application/json'),
     httr::content_type('application/json'),
     httr::add_headers('Authorization' = paste("Bearer", access_token))
   )
 
-cat("✓ Plot uploaded (ID:", file_id, ")\n\n")
+cat("  ✓ 24h plot uploaded (ID:", file_id_24h, ")\n")
+
+# Upload 48h plot
+cat("  Uploading 48h plot...\n")
+
+### Create a binary file
+my_data_48h <- readBin(image_file_48h, "raw", 10e6)
+
+# Provide name of file as a payload in a list
+file_payload_48h <- list(name = image_name_48h, filename = image_name_48h, folderId = folder_id)
+
+# Convert payload to Json format and use POST endpoint to create File
+file_request_48h <-
+  httr::POST(
+    url = url,
+    body = toJSON(file_payload_48h, pretty = TRUE, auto_unbox = TRUE),
+    httr::accept('application/json'),
+    httr::content_type('application/json'),
+    httr::add_headers('Authorization' = paste("Bearer", access_token))
+  )
+
+# Check for errors
+if (file_request_48h$status_code != 200) {
+  stop(paste(
+    "Failed to create 48h file! Status code:", file_request_48h$status_code,
+    sep = ""
+  ))
+}
+
+# Use the jsonLite library to read the Json body
+file_body_48h <- jsonlite::fromJSON(rawToChar(file_request_48h$content))
+
+# Retrieve the file id
+file_id_48h <- file_body_48h$id
+
+# Retrieve S3 PUT url from previous call
+s3_put_url_48h <- file_request_48h$headers$`content-location`
+
+####### Use the PUT file endpoint to upload file in a Benchling S3 Bucket ######
+
+# Put file in S3 bucket
+s3_file_request_48h <-
+  httr::PUT(
+    url = s3_put_url_48h,
+    body = my_data_48h,
+    httr::add_headers('x-amz-server-side-encryption' = 'AES256')
+  )
+
+# Check if upload succeeded
+if (s3_file_request_48h$status_code != 200) {
+  stop(paste(
+    "Failed to upload 48h plot to S3! Status code:", s3_file_request_48h$status_code,
+    sep = ""
+  ))
+}
+
+# Change file status to SUCCEEDED after uploading to S3
+url_48h <- paste("https://", subdomain, ".benchling.com", api_path, file_id_48h, sep = "")
+
+# Set Payload list as SUCCEEDED
+file_payload_48h <- list(uploadStatus = 'SUCCEEDED')
+
+# Convert payload to Json format and use Patch endpoint to mark file upload as completed
+file_request_48h <-
+  httr::PATCH(
+    url = url_48h,
+    body = toJSON(file_payload_48h, pretty = TRUE, auto_unbox = TRUE),
+    httr::accept('application/json'),
+    httr::content_type('application/json'),
+    httr::add_headers('Authorization' = paste("Bearer", access_token))
+  )
+
+cat("  ✓ 48h plot uploaded (ID:", file_id_48h, ")\n\n")
 
 ################################################################################
 # Use the PATCH analyses endpoint to attach outputs to analysis
@@ -302,7 +411,7 @@ url      <- paste("https://", subdomain, ".benchling.com", api_path, analysis_id
 
 # Create nested list containing output files and output dataframes
 analysis_body <-
-  list(fileIds = list(file_id),
+  list(fileIds = list(file_id_24h, file_id_48h),
        dataFrameIds = list(result_dataframe_id))
 
 # Convert payload to Json format and use Patch endpoint to update Analysis
@@ -337,11 +446,11 @@ cat("==========================================\n")
 cat("SUCCESS! Analysis complete\n")
 cat("==========================================\n")
 cat("Results:\n")
-cat("  IC50 Value:", result$ic50, "\n")
-cat("  Slope:", result$slope, "\n")
-cat("  p-Value:", p_Value, "\n\n")
+cat("  24h IC50:", result_24h$ic50, "  Slope:", result_24h$slope, "  p-value:", result_24h$p_value, "\n")
+cat("  48h IC50:", result_48h$ic50, "  Slope:", result_48h$slope, "  p-value:", result_48h$p_value, "\n\n")
 cat("Uploaded to Benchling:\n")
 cat("  ✓ Results CSV (", result_dataframe_id, ")\n", sep = "")
-cat("  ✓ Interactive plot (", file_id, ")\n", sep = "")
+cat("  ✓ 24h plot (", file_id_24h, ")\n", sep = "")
+cat("  ✓ 48h plot (", file_id_48h, ")\n", sep = "")
 cat("\nView your analysis at:\n")
 cat("  https://", subdomain, ".benchling.com/analyses/", analysis_id, "\n", sep = "")

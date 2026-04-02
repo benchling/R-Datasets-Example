@@ -68,37 +68,60 @@ cat("  Estimating: IC50 and Slope\n\n")
 # - Calculates slope (steepness of the curve)
 # - Provides statistical measures (p-value, std error, etc.)
 
-result <- calculate_ic50(
+cat("Calculating 24h IC50...\n")
+result_24h <- calculate_ic50(
   df,
   concentration_col = "Cell.Mortality.Concentration",
   mortality_col = "Cell.Mortality.Mortality.24h"
 )
 
-cat("✓ IC50 calculation complete!\n\n")
+cat("✓ 24h IC50 calculation complete!\n\n")
+
+cat("Calculating 48h IC50...\n")
+result_48h <- calculate_ic50(
+  df,
+  concentration_col = "Cell.Mortality.Concentration",
+  mortality_col = "Cell.Mortality.Mortality.48h"
+)
+
+cat("✓ 48h IC50 calculation complete!\n\n")
 
 cat("RESULTS:\n")
-cat("  IC50 Value:", result$ic50, "µg/ml\n")
-cat("  Slope:", result$slope, "\n")
-cat("  Standard Error:", result$std_error, "\n")
-cat("  t-value:", result$t_value, "\n")
-cat("  p-value:", result$p_value, "\n\n")
+cat("24h Results:\n")
+cat("  IC50 Value:", result_24h$ic50, "µg/ml\n")
+cat("  Slope:", result_24h$slope, "\n")
+cat("  Standard Error:", result_24h$std_error, "\n")
+cat("  t-value:", result_24h$t_value, "\n")
+cat("  p-value:", result_24h$p_value, "\n")
+if (result_24h$p_value < 0.05) {
+  cat("  ✓ Statistically significant (p < 0.05)\n\n")
+} else {
+  cat("  ⚠ May not be statistically significant (p >= 0.05)\n\n")
+}
+
+cat("48h Results:\n")
+cat("  IC50 Value:", result_48h$ic50, "µg/ml\n")
+cat("  Slope:", result_48h$slope, "\n")
+cat("  Standard Error:", result_48h$std_error, "\n")
+cat("  t-value:", result_48h$t_value, "\n")
+cat("  p-value:", result_48h$p_value, "\n")
+if (result_48h$p_value < 0.05) {
+  cat("  ✓ Statistically significant (p < 0.05)\n\n")
+} else {
+  cat("  ⚠ May not be statistically significant (p >= 0.05)\n\n")
+}
 
 # Understanding the results:
 # - IC50: The concentration that kills 50% of cells
 # - Slope: How steep the dose-response curve is (more negative = steeper)
 # - p-value: Statistical significance (< 0.05 means significant)
-
-if (result$p_value < 0.05) {
-  cat("✓ Result is statistically significant (p < 0.05)\n\n")
-} else {
-  cat("⚠ Result may not be statistically significant (p >= 0.05)\n\n")
-}
+# - Note: 48h IC50 is typically lower (more potent) as cells have more time to respond
 
 ################################################################################
-# STEP 3: Create Interactive Visualization
+# STEP 3: Create Interactive Visualizations
 ################################################################################
 
-cat("STEP 3: Creating interactive plot...\n")
+cat("STEP 3: Creating interactive plots...\n")
 
 # The create_ic50_plot() function generates a publication-quality plot:
 # - Scatter points show your actual data
@@ -106,25 +129,40 @@ cat("STEP 3: Creating interactive plot...\n")
 # - Log scale on x-axis (standard for pharmacology)
 # - Interactive hover tooltips for data exploration
 
-plot <- create_ic50_plot(
+# Determine if we're in examples/ or project root
+if (basename(getwd()) == "examples") {
+  output_file_24h <- "local_test_output_24h.html"
+  output_file_48h <- "local_test_output_48h.html"
+} else {
+  output_file_24h <- file.path("examples", "local_test_output_24h.html")
+  output_file_48h <- file.path("examples", "local_test_output_48h.html")
+}
+
+# Create and save 24h plot
+cat("  Creating 24h plot...\n")
+plot_24h <- create_ic50_plot(
   df,
   concentration_col = "Cell.Mortality.Concentration",
   mortality_col = "Cell.Mortality.Mortality.24h",
-  ic50_value = result$ic50,
-  slope = result$slope,
-  title = "IC50 Dose-Response Curve (Local Test)"
+  ic50_value = result_24h$ic50,
+  slope = result_24h$slope,
+  title = "IC50 Dose-Response Curve - 24h (Local Test)"
 )
+saveWidget(plot_24h, output_file_24h, selfcontained = TRUE)
+cat("  ✓ 24h plot saved to:", output_file_24h, "\n")
 
-# Save the plot as an HTML file in the examples directory
-# Determine if we're in examples/ or project root
-if (basename(getwd()) == "examples") {
-  output_file <- "local_test_output.html"
-} else {
-  output_file <- file.path("examples", "local_test_output.html")
-}
-saveWidget(plot, output_file, selfcontained = TRUE)
-
-cat("✓ Plot saved to:", output_file, "\n\n")
+# Create and save 48h plot
+cat("  Creating 48h plot...\n")
+plot_48h <- create_ic50_plot(
+  df,
+  concentration_col = "Cell.Mortality.Concentration",
+  mortality_col = "Cell.Mortality.Mortality.48h",
+  ic50_value = result_48h$ic50,
+  slope = result_48h$slope,
+  title = "IC50 Dose-Response Curve - 48h (Local Test)"
+)
+saveWidget(plot_48h, output_file_48h, selfcontained = TRUE)
+cat("  ✓ 48h plot saved to:", output_file_48h, "\n\n")
 
 ################################################################################
 # STEP 4: Create Results Summary
@@ -132,12 +170,14 @@ cat("✓ Plot saved to:", output_file, "\n\n")
 
 cat("STEP 4: Creating results summary...\n")
 
-# Create a dataframe with the key results
+# Create a dataframe with the key results from both timepoints
 # This format is useful for reporting or further analysis
 summary_df <- data.frame(
-  Parameter = c("IC50", "Slope", "Std Error", "t-value", "p-value"),
-  Value = c(result$ic50, result$slope, result$std_error, result$t_value, result$p_value),
-  Unit = c("µg/ml", "(unitless)", "µg/ml", "(unitless)", "(unitless)")
+  Timepoint = c("24h", "24h", "24h", "24h", "24h", "48h", "48h", "48h", "48h", "48h"),
+  Parameter = rep(c("IC50", "Slope", "Std Error", "t-value", "p-value"), 2),
+  Value = c(result_24h$ic50, result_24h$slope, result_24h$std_error, result_24h$t_value, result_24h$p_value,
+            result_48h$ic50, result_48h$slope, result_48h$std_error, result_48h$t_value, result_48h$p_value),
+  Unit = rep(c("µg/ml", "(unitless)", "µg/ml", "(unitless)", "(unitless)"), 2)
 )
 
 print(summary_df)
@@ -159,15 +199,18 @@ cat("\n")
 cat("=====================================\n")
 cat("SUCCESS!\n")
 cat("=====================================\n")
-cat("You've successfully calculated IC50 from dose-response data.\n\n")
+cat("You've successfully calculated IC50 from dose-response data for both timepoints.\n\n")
 cat("What you learned:\n")
 cat("  ✓ How to load and prepare concentration-response data\n")
 cat("  ✓ How to calculate IC50 using the LL.4 model\n")
 cat("  ✓ How to interpret IC50 statistics\n")
-cat("  ✓ How to create interactive visualizations\n\n")
+cat("  ✓ How to create interactive visualizations\n")
+cat("  ✓ How to compare IC50 values across different timepoints\n\n")
 cat("Files created:\n")
-cat("  - ", output_file, " (open in browser to view)\n", sep = "")
-cat("  - ", summary_file, " (results table)\n\n", sep = "")
+cat("  - ", output_file_24h, " (24h plot - open in browser)\n", sep = "")
+cat("  - ", output_file_48h, " (48h plot - open in browser)\n", sep = "")
+cat("  - ", summary_file, " (results table for both timepoints)\n\n", sep = "")
 cat("NEXT STEPS:\n")
-cat("  → Open ", output_file, " in your web browser to see the interactive plot\n", sep = "")
+cat("  → Open the HTML files in your web browser to see the interactive plots\n")
+cat("  → Compare the 24h vs 48h IC50 values - typically 48h shows lower IC50 (more potent)\n")
 cat("  → For full Benchling integration, see the main scripts in the parent directory\n\n")
