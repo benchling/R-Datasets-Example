@@ -9,7 +9,7 @@ Provided for educational purposes only; not for production use.
 1. **Install R 4.5.3+** (if not already installed)
 2. **Install dependencies:** `Rscript -e "renv::restore()"`
 3. **Create Analysis:** [Create an analysis](https://help.benchling.com/hc/en-us/articles/15298157390861) in Benchling with input dataset
-4. **Get Analysis Key:** Generate key from your analysis (format: `ana_XXXXX:eyJhbGc...`)
+4. **Get Analysis Key:** In your analysis, click **"Connect with external tool"** → **"Copy Analysis Key"**
 5. **Run the workflow:** The script will prompt for your analysis key - that's it!
 
 ## Authentication Methods
@@ -67,9 +67,10 @@ Analyses are where you'll attach input datasets and receive output results.
     - `Cell.Line.Name` - Cell line identifier
      **Example data format:**
 4. **Get the Analysis Key:**
-  - Once created, generate an analysis key from the Analysis settings
+  - In your analysis, click **"Connect with external tool"**
+  - In the popup window, click **"Copy Analysis Key"**
   - Format looks like: `ana_XXXXXXXX:eyJhbGc...` (`analysis_id`:`JWT token`)
-  - **Note:** Analysis keys are specific to each analysis run
+  - **Note:** Analysis keys are specific to each analysis run and expire after 10 minutes
 
 ### Part 2: Install Dependencies
 
