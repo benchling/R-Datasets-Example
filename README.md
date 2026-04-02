@@ -14,9 +14,12 @@ Provided for educational purposes only; not for production use.
 
 ## Authentication Methods
 
-This repository uses **Analysis Key (JWT) authentication** by default - perfect for learning and quick workflows.
+This repository uses **Analysis Key (JWT) authentication** by default.
+
+**Analysis Key Structure:** `ana_XXXXX:eyJhbGc...` (analysis_id + JWT token separated by colon)
 
 ### Analysis Key (JWT) - Default ✅
+
 **Best for:** Learning, demos, workflows under 10 minutes
 
 - ✅ **Simple:** Just paste your analysis key
@@ -24,7 +27,10 @@ This repository uses **Analysis Key (JWT) authentication** by default - perfect 
 - ⚠️ **Expires after 10 minutes:** If your workflow takes longer, it will fail
 - ⚠️ **Analysis-specific:** Each analysis has its own key
 
+The JWT token (part after the colon) contains the authentication credentials and is used directly as the bearer token for API requests.
+
 ### Benchling App (OAuth2) - Alternative
+
 **Best for:** Production systems, long-running workflows, processing multiple analyses
 
 - ✅ **Permanent credentials:** No expiration
@@ -59,10 +65,10 @@ Analyses are where you'll attach input datasets and receive output results.
     - `Cell.Mortality.Concentration` - Drug concentration values
     - `Cell.Mortality.Mortality.24h` - Mortality percentage at 24 hours
     - `Cell.Line.Name` - Cell line identifier
-   **Example data format:**
+     **Example data format:**
 4. **Get the Analysis Key:**
   - Once created, generate an analysis key from the Analysis settings
-  - Format looks like: `ana_XXXXXXXX:eyJhbGc...` (JWT token)
+  - Format looks like: `ana_XXXXXXXX:eyJhbGc...` (`analysis_id`:`JWT token`)
   - **Note:** Analysis keys are specific to each analysis run
 
 ### Part 2: Install Dependencies
@@ -201,8 +207,6 @@ Check your Analysis in Benchling - you should see:
 - [Benchling Apps Guide](https://docs.benchling.com/docs/getting-started-benchling-apps)
 - [Benchling Analyses Guide](https://help.benchling.com/hc/en-us/articles/15298157390861)
 - [Working with Datasets Using R](https://docs.benchling.com/docs/working-with-datasets-using-r)
-
-
 
 ## Local Testing 🧪
 
