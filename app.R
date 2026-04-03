@@ -21,10 +21,10 @@ USE_OAUTH2 <- FALSE  # Set to FALSE for JWT (default), TRUE for OAuth2
 if (USE_OAUTH2) {
   client_id     <- Sys.getenv("BENCHLING_CLIENT_ID")
   client_secret <- Sys.getenv("BENCHLING_CLIENT_SECRET")
-  subdomain_fixed <- Sys.getenv("BENCHLING_TENANT_SUBDOMAIN")
+  domain_fixed  <- Sys.getenv("BENCHLING_DOMAIN")
 
-  if (client_id == "" || client_secret == "" || subdomain_fixed == "") {
-    stop("OAuth2 enabled but credentials missing! Set BENCHLING_CLIENT_ID, BENCHLING_CLIENT_SECRET, and BENCHLING_TENANT_SUBDOMAIN in .Renviron")
+  if (client_id == "" || client_secret == "" || domain_fixed == "") {
+    stop("OAuth2 enabled but credentials missing! Set BENCHLING_CLIENT_ID, BENCHLING_CLIENT_SECRET, and BENCHLING_DOMAIN in .Renviron")
   }
 }
 ################################################################################
@@ -68,21 +68,21 @@ server <- function(input, output) {
   base_domain <- reactive({
     if (USE_OAUTH2) {
       # OAuth2: use domain from credentials
-      domain_fixed <- subdomain_fixed
+      domain_fixed
     } else {
       # JWT: extract from analysis key
       split_key <- strsplit(input$DatasetKey, ".", fixed = TRUE)
       payload <- jsonlite::fromJSON(rawToChar(base64decode(split_key[[1]][2])))
-      domain_fixed <- payload$aud
-    }
+      domain_raw <- payload$aud
 
-    # Determine if this is a full domain or just a subdomain
-    if (grepl("\\.", domain_fixed)) {
-      # Contains a dot - it's a full domain, use as-is
-      domain_fixed
-    } else {
-      # No dot - it's just a subdomain, append .benchling.com
-      paste0(domain_fixed, ".benchling.com")
+      # Determine if this is a full domain or just a subdomain
+      if (grepl("\\.", domain_raw)) {
+        # Contains a dot - it's a full domain, use as-is
+        domain_raw
+      } else {
+        # No dot - it's just a subdomain, append .benchling.com
+        paste0(domain_raw, ".benchling.com")
+      }
     }
   })
 
@@ -101,13 +101,7 @@ server <- function(input, output) {
     # Get access token based on auth method
     if (USE_OAUTH2) {
       # OAuth2: Generate token from app credentials
-      # Determine full domain for token URL
-      oauth_domain <- if (grepl("\\.", subdomain_fixed)) {
-        subdomain_fixed  # Already a full domain
-      } else {
-        paste0(subdomain_fixed, ".benchling.com")  # Just subdomain, add suffix
-      }
-      token_url <- paste0("https://", oauth_domain, "/api/v2/token")
+      token_url <- paste0("https://", domain_fixed, "/api/v2/token")
       token_request <- httr::POST(
         url = token_url,
         body = paste0("client_id=", client_id,

@@ -28,13 +28,4 @@
 # Then set these values:
 # BENCHLING_CLIENT_ID=your_client_id_here
 # BENCHLING_CLIENT_SECRET=your_client_secret_here
-#
-# IMPORTANT: BENCHLING_TENANT_SUBDOMAIN must be the FULL domain:
-#   - Production: tenant.benchling.com
-#   - Development: tenant.bnchdev.org
-#
-# Examples:
-#   BENCHLING_TENANT_SUBDOMAIN=acme.benchling.com      # Production
-#   BENCHLING_TENANT_SUBDOMAIN=acme.bnchdev.org        # Development
-#
-# BENCHLING_TENANT_SUBDOMAIN=your_tenant.benchling.com
+# BENCHLING_DOMAIN=your_tenant.benchling.com

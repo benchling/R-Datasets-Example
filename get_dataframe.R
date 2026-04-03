@@ -15,10 +15,10 @@ USE_OAUTH2 <- FALSE  # Set to FALSE for JWT (default), TRUE for OAuth2
 if (USE_OAUTH2) {
   client_id     <- Sys.getenv("BENCHLING_CLIENT_ID")
   client_secret <- Sys.getenv("BENCHLING_CLIENT_SECRET")
-  subdomain_fixed <- Sys.getenv("BENCHLING_TENANT_SUBDOMAIN")
+  domain_fixed  <- Sys.getenv("BENCHLING_DOMAIN")
 
-  if (client_id == "" || client_secret == "" || subdomain_fixed == "") {
-    stop("OAuth2 enabled but credentials missing! Set BENCHLING_CLIENT_ID, BENCHLING_CLIENT_SECRET, and BENCHLING_TENANT_SUBDOMAIN in .Renviron")
+  if (client_id == "" || client_secret == "" || domain_fixed == "") {
+    stop("OAuth2 enabled but credentials missing! Set BENCHLING_CLIENT_ID, BENCHLING_CLIENT_SECRET, and BENCHLING_DOMAIN in .Renviron")
   }
 }
 ################################################################################
@@ -73,17 +73,9 @@ tryCatch({
   analysis_id <- key_parts[1]
 
   if (USE_OAUTH2) {
-    # OAuth2: Extract domain from credentials, generate new token
-    # Determine if this is a full domain or just a subdomain
-    if (grepl("\\.", subdomain_fixed)) {
-      # Contains a dot - it's a full domain, use as-is
-      base_domain <- subdomain_fixed
-      subdomain <- sub("\\..*", "", subdomain_fixed)  # Extract first part for display
-    } else {
-      # No dot - it's just a subdomain, append .benchling.com
-      subdomain <- subdomain_fixed
-      base_domain <- paste0(subdomain_fixed, ".benchling.com")
-    }
+    # OAuth2: Use domain from credentials, generate new token
+    base_domain <- domain_fixed
+    subdomain <- sub("\\..*", "", domain_fixed)  # Extract first part for display
 
     cat("✓ Analysis key parsed successfully\n")
     cat("  Analysis ID:", analysis_id, "\n")
