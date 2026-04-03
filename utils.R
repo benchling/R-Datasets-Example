@@ -223,7 +223,6 @@ create_ic50_plot <- function(df, concentration_col, mortality_col,
       color = 'rgba(200, 50, 50, 0.8)',
       width = 2
     ),
-    marker = list(size = 0),  # Explicitly disable markers
     inherit = FALSE  # Don't inherit data from previous trace
   )
 
