@@ -33,7 +33,7 @@ if (USE_OAUTH2) {
 ui <- fluidPage(theme = shinytheme("cerulean"),
 
   navbarPage(
-    "IC50 Calculation",
+    "R Shiny - IC50 Calc",
 
     tabPanel("Import Dataset",
 
