@@ -1,4 +1,4 @@
-Cell,Concentration,Mortality 24h,Mortality 48h
+Cell Name,Concentration,Mortality 24h,Mortality 48h
 CHO-B-002,0.3,3.979,2.192
 CHO-B-002,1,17.07,16.345
 CHO-B-002,3,18.356,42.458

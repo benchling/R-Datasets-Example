@@ -40,7 +40,7 @@ if (!dir.exists(tmp_dir)) {
 }
 
 # Verify required columns exist
-required_cols <- c("Cell", "Concentration", "Mortality.24h", "Mortality.48h")
+required_cols <- c("Cell.Name", "Concentration", "Mortality.24h", "Mortality.48h")
 missing_cols <- required_cols[!required_cols %in% names(df)]
 
 if (length(missing_cols) > 0) {
@@ -85,8 +85,8 @@ cat("  Slope:", result_48h$slope, "\n\n")
 
 cat("Preparing results dataframe...\n")
 
-# Extract cell line name from Cell column
-cell_line <- unique(df$Cell)[1]
+# Extract cell line name from Cell.Name column
+cell_line <- unique(df$Cell.Name)[1]
 
 # Create dataframe with both 24h and 48h results
 csv_df <- data.frame(

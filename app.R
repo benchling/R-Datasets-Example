@@ -244,7 +244,7 @@ server <- function(input, output) {
     fileID_48 <- upload_file(File_48, imageName_48, folder_id, access_token, isolate(base_domain()))
 
     # Create and upload CSV results
-    cell_name <- unique(df$Cell)[1]
+    cell_name <- unique(df$Cell.Name)[1]
     Cell <- rep(cell_name, 2)
     Hours <- c(24, 48)
     Function <- c('LL.4', 'LL.4')
