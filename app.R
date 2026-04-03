@@ -165,10 +165,10 @@ server <- function(input, output) {
     conc_col <- grep("^Concentration$|Cell\\.Mortality\\.Concentration",
                      names(df), ignore.case = TRUE, value = TRUE)[1]
 
-    # Find mortality columns (matches "Mortality 24h", "Mortality.24h", or "Cell.Mortality.Mortality.24h")
-    mort_24h_col <- grep("Mortality[\\. ]24h",
+    # Find mortality columns (matches "Mortality.24h" or "Cell.Mortality.Mortality.24h")
+    mort_24h_col <- grep("Mortality\\.24h",
                          names(df), ignore.case = TRUE, value = TRUE)[1]
-    mort_48h_col <- grep("Mortality[\\. ]48h",
+    mort_48h_col <- grep("Mortality\\.48h",
                          names(df), ignore.case = TRUE, value = TRUE)[1]
 
     # Calculate IC50 for 24h using utility function

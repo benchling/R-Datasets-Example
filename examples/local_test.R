@@ -73,7 +73,7 @@ cat("Calculating 24h IC50...\n")
 result_24h <- calculate_ic50(
   df,
   concentration_col = "Concentration",
-  mortality_col = "Mortality 24h"
+  mortality_col = "Mortality.24h"
 )
 
 cat("✓ 24h IC50 calculation complete!\n\n")
@@ -82,7 +82,7 @@ cat("Calculating 48h IC50...\n")
 result_48h <- calculate_ic50(
   df,
   concentration_col = "Concentration",
-  mortality_col = "Mortality 48h"
+  mortality_col = "Mortality.48h"
 )
 
 cat("✓ 48h IC50 calculation complete!\n\n")
@@ -144,7 +144,7 @@ cat("  Creating 24h plot...\n")
 plot_24h <- create_ic50_plot(
   df,
   concentration_col = "Concentration",
-  mortality_col = "Mortality 24h",
+  mortality_col = "Mortality.24h",
   ic50_value = result_24h$ic50,
   slope = result_24h$slope,
   title = paste0("IC50 Dose-Response Curve - 24h (", unique(df$Cell)[1], ")")
@@ -157,7 +157,7 @@ cat("  Creating 48h plot...\n")
 plot_48h <- create_ic50_plot(
   df,
   concentration_col = "Concentration",
-  mortality_col = "Mortality 48h",
+  mortality_col = "Mortality.48h",
   ic50_value = result_48h$ic50,
   slope = result_48h$slope,
   title = paste0("IC50 Dose-Response Curve - 48h (", unique(df$Cell)[1], ")")
