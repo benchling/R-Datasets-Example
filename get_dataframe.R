@@ -73,16 +73,25 @@ tryCatch({
   analysis_id <- key_parts[1]
 
   if (USE_OAUTH2) {
-    # OAuth2: Extract subdomain from credentials, generate new token
-    subdomain <- subdomain_fixed
+    # OAuth2: Extract domain from credentials, generate new token
+    # Determine if this is a full domain or just a subdomain
+    if (grepl("\\.", subdomain_fixed)) {
+      # Contains a dot - it's a full domain, use as-is
+      base_domain <- subdomain_fixed
+      subdomain <- sub("\\..*", "", subdomain_fixed)  # Extract first part for display
+    } else {
+      # No dot - it's just a subdomain, append .benchling.com
+      subdomain <- subdomain_fixed
+      base_domain <- paste0(subdomain_fixed, ".benchling.com")
+    }
 
     cat("✓ Analysis key parsed successfully\n")
     cat("  Analysis ID:", analysis_id, "\n")
-    cat("  Subdomain:", subdomain, "(from credentials)\n\n")
+    cat("  Domain:", base_domain, "(from credentials)\n\n")
 
     # Generate OAuth2 bearer token
     cat("Authenticating with Benchling App credentials...\n")
-    token_url <- paste0("https://", subdomain, ".benchling.com/api/v2/token")
+    token_url <- paste0("https://", base_domain, "/api/v2/token")
     token_request <- httr::POST(
       url = token_url,
       body = paste0("client_id=", client_id,
@@ -111,20 +120,30 @@ tryCatch({
     payload_json <- rawToChar(base64decode(jwt_parts[2]))
     payload <- jsonlite::fromJSON(payload_json)
 
-    # Extract subdomain from aud or iss field
-    subdomain_raw <- payload$aud
-    if (is.null(subdomain_raw) || subdomain_raw == "") {
-      subdomain_raw <- payload$iss
+    # Extract domain from aud or iss field
+    domain_raw <- payload$aud
+    if (is.null(domain_raw) || domain_raw == "") {
+      domain_raw <- payload$iss
     }
 
-    # Remove .benchling.com suffix if present
-    subdomain <- gsub("\\.benchling\\.com$", "", subdomain_raw)
+    # Determine if this is a full domain or just a subdomain
+    # Full domain examples: "tenant.benchling.com", "tenant.bnchdev.org"
+    # Subdomain example: "tenant"
+    if (grepl("\\.", domain_raw)) {
+      # Contains a dot - it's a full domain, use as-is
+      base_domain <- domain_raw
+      subdomain <- sub("\\..*", "", domain_raw)  # Extract first part for display
+    } else {
+      # No dot - it's just a subdomain, append .benchling.com
+      subdomain <- domain_raw
+      base_domain <- paste0(domain_raw, ".benchling.com")
+    }
 
     # The JWT token IS our bearer token
     access_token <- jwt_token
 
     cat("✓ Analysis key parsed successfully\n")
-    cat("  Subdomain:", subdomain, "\n")
+    cat("  Domain:", base_domain, "\n")
     cat("  Analysis ID:", analysis_id, "\n")
     cat("  Authentication: Using JWT from analysis key (user-attributable)\n")
     cat("  Token expires: ~10 minutes from generation\n\n")
@@ -146,10 +165,10 @@ tryCatch({
 cat("Fetching analysis metadata...\n")
 
 # Construct url
-# The resulting URL should look like: https://<subdomain>.benchling.com/api/v2-beta/analyses/ana_ABCD1234
+# The resulting URL should look like: https://<base_domain>/api/v2-beta/analyses/ana_ABCD1234
 api_path <- "/api/v2-beta/analyses/"
 url      <-
-  paste("https://", subdomain, ".benchling.com", api_path, analysis_id, sep = "")
+  paste("https://", base_domain, api_path, analysis_id, sep = "")
 
 # Perform a get request using JWT as bearer token
 analysis_response <-
@@ -198,9 +217,9 @@ cat("  Folder ID:", folder_id, "\n\n")
 cat("Downloading dataset...\n")
 
 # Construct url
-# The resulting URL should look like: https://<subdomain>.benchling.com/api/v2-beta/data-frames/dset_bHbGo1FP79Kl)
+# The resulting URL should look like: https://<base_domain>/api/v2-beta/data-frames/dset_bHbGo1FP79Kl)
 api_path <- "/api/v2-beta/data-frames/"
-url <- paste("https://", subdomain, ".benchling.com", api_path, dataframe_id, sep = "")
+url <- paste("https://", base_domain, api_path, dataframe_id, sep = "")
 
 # Perform a get request
 dataframe_response <-
@@ -238,7 +257,8 @@ cat("SUCCESS! Dataset ready for analysis\n")
 cat("==========================================\n")
 cat("Available variables:\n")
 cat("  df            - Dataset as R dataframe\n")
-cat("  subdomain     - Benchling tenant subdomain\n")
+cat("  base_domain   - Benchling domain (e.g., tenant.benchling.com or tenant.bnchdev.org)\n")
+cat("  subdomain     - Tenant subdomain (first part of domain)\n")
 cat("  analysis_id   - Analysis ID\n")
 if (USE_OAUTH2) {
   cat("  access_token  - OAuth2 bearer token (15 min expiration)\n")

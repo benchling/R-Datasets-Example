@@ -19,7 +19,7 @@ source("utils.R")
 # Verify Prerequisites
 ################################################################################
 
-required_vars <- c("df", "subdomain", "analysis_id", "access_token", "folder_id")
+required_vars <- c("df", "base_domain", "analysis_id", "access_token", "folder_id")
 missing_vars <- required_vars[!sapply(required_vars, exists)]
 
 if (length(missing_vars) > 0) {
@@ -120,7 +120,7 @@ write.csv(csv_df, csv_file, row.names = FALSE)
 
 # Construct url
 api_path <- "/api/v2-beta/data-frames"
-url      <- paste("https://", subdomain, ".benchling.com", api_path, sep = "")
+url      <- paste("https://", base_domain, api_path, sep = "")
 
 # Create a binary file
 my_data <- readBin(csv_file, "raw", 10e6)
@@ -179,7 +179,7 @@ if (s3_file_request$status_code != 200) {
 # Change dataframe status to IN_PROGRESS after uploading to S3
 api_path <- "/api/v2-beta/data-frames/"
 url      <-
-  paste("https://", subdomain, ".benchling.com", api_path, result_dataframe_id, sep = "")
+  paste("https://", base_domain, api_path, result_dataframe_id, sep = "")
 
 # Set Payload list as IN_PROGRESS
 dataframe_payload <- list(uploadStatus = "IN_PROGRESS")
@@ -262,7 +262,7 @@ my_data_24h <- readBin(image_file_24h, "raw", 10e6)
 
 # Construct url
 api_path <- "/api/v2-beta/files"
-url      <- paste("https://", subdomain, ".benchling.com", api_path, sep = "")
+url      <- paste("https://", base_domain, api_path, sep = "")
 
 # Provide name of file as a payload in a list
 file_payload_24h <- list(name = image_name_24h, filename = image_name_24h, folderId = folder_id)
@@ -314,7 +314,7 @@ if (s3_file_request_24h$status_code != 200) {
 
 # Change file status to SUCCEEDED after uploading to S3
 api_path <- "/api/v2-beta/files/"
-url_24h <- paste("https://", subdomain, ".benchling.com", api_path, file_id_24h, sep = "")
+url_24h <- paste("https://", base_domain, api_path, file_id_24h, sep = "")
 
 # Set Payload list as SUCCEEDED
 file_payload_24h <- list(uploadStatus = 'SUCCEEDED')
@@ -386,7 +386,7 @@ if (s3_file_request_48h$status_code != 200) {
 }
 
 # Change file status to SUCCEEDED after uploading to S3
-url_48h <- paste("https://", subdomain, ".benchling.com", api_path, file_id_48h, sep = "")
+url_48h <- paste("https://", base_domain, api_path, file_id_48h, sep = "")
 
 # Set Payload list as SUCCEEDED
 file_payload_48h <- list(uploadStatus = 'SUCCEEDED')
@@ -411,7 +411,7 @@ cat("Attaching outputs to analysis...\n")
 
 # Construct url
 api_path <- "/api/v2-beta/analyses/"
-url      <- paste("https://", subdomain, ".benchling.com", api_path, analysis_id, sep = "")
+url      <- paste("https://", base_domain, api_path, analysis_id, sep = "")
 
 # Create nested list containing output files and output dataframes
 analysis_body <-
@@ -470,4 +470,4 @@ cat("  ✓ Results CSV (", result_dataframe_id, ")\n", sep = "")
 cat("  ✓ 24h plot (", file_id_24h, ")\n", sep = "")
 cat("  ✓ 48h plot (", file_id_48h, ")\n", sep = "")
 cat("\nView your analysis at:\n")
-cat("  https://", subdomain, ".benchling.com/analyses/", analysis_id, "\n", sep = "")
+cat("  https://", base_domain, "/analyses/", analysis_id, "\n", sep = "")

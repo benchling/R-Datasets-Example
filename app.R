@@ -64,18 +64,31 @@ ui <- fluidPage(theme = shinytheme("cerulean"),
 # Define server function
 server <- function(input, output) {
 
-  # Extract subdomain
-  subdomain <- reactive({
+  # Extract base domain (full domain including suffix)
+  base_domain <- reactive({
     if (USE_OAUTH2) {
-      # OAuth2: use fixed subdomain from credentials
-      subdomain_fixed
+      # OAuth2: use domain from credentials
+      domain_fixed <- subdomain_fixed
     } else {
       # JWT: extract from analysis key
       split_key <- strsplit(input$DatasetKey, ".", fixed = TRUE)
       payload <- jsonlite::fromJSON(rawToChar(base64decode(split_key[[1]][2])))
-      subdomain_raw <- payload$aud
-      gsub("\\.benchling\\.com$", "", subdomain_raw)
+      domain_fixed <- payload$aud
     }
+
+    # Determine if this is a full domain or just a subdomain
+    if (grepl("\\.", domain_fixed)) {
+      # Contains a dot - it's a full domain, use as-is
+      domain_fixed
+    } else {
+      # No dot - it's just a subdomain, append .benchling.com
+      paste0(domain_fixed, ".benchling.com")
+    }
+  })
+
+  # Extract subdomain (first part only, for display)
+  subdomain <- reactive({
+    sub("\\..*", "", base_domain())
   })
 
   # Get dataset from Benchling
@@ -88,7 +101,13 @@ server <- function(input, output) {
     # Get access token based on auth method
     if (USE_OAUTH2) {
       # OAuth2: Generate token from app credentials
-      token_url <- paste0("https://", subdomain_fixed, ".benchling.com/api/v2/token")
+      # Determine full domain for token URL
+      oauth_domain <- if (grepl("\\.", subdomain_fixed)) {
+        subdomain_fixed  # Already a full domain
+      } else {
+        paste0(subdomain_fixed, ".benchling.com")  # Just subdomain, add suffix
+      }
+      token_url <- paste0("https://", oauth_domain, "/api/v2/token")
       token_request <- httr::POST(
         url = token_url,
         body = paste0("client_id=", client_id,
@@ -111,7 +130,7 @@ server <- function(input, output) {
 
     # Get analysis
     endpoint <- "/api/v2-beta/analyses/"
-    URL <- paste("https://", isolate(subdomain()), ".benchling.com", endpoint, analysis_id, sep = "")
+    URL <- paste("https://", isolate(base_domain()), endpoint, analysis_id, sep = "")
 
     analysis_req <- GET(URL, add_headers(
       Accept = 'application/json',
@@ -129,7 +148,7 @@ server <- function(input, output) {
 
     # Get dataset
     endpoint <- "/api/v2-beta/data-frames/"
-    URL <- paste("https://", isolate(subdomain()), ".benchling.com", endpoint, datasetId, sep = "")
+    URL <- paste("https://", isolate(base_domain()), endpoint, datasetId, sep = "")
 
     Dataset_req <- GET(URL, add_headers(
       Accept = 'application/json',
@@ -184,9 +203,9 @@ server <- function(input, output) {
     saveWidget(widget = plot_48, file = File_48, selfcontained = TRUE)
 
     # Upload files to Benchling
-    upload_file <- function(filepath, filename, folder_id, access_token, subdomain) {
+    upload_file <- function(filepath, filename, folder_id, access_token, base_domain) {
       endpoint <- "/api/v2-beta/files"
-      URL <- paste("https://", subdomain, ".benchling.com", endpoint, sep = "")
+      URL <- paste("https://", base_domain, endpoint, sep = "")
 
       my_data <- readBin(filepath, "raw", 10e6)
 
@@ -211,7 +230,7 @@ server <- function(input, output) {
 
       if (s3FileUpload$status_code == 200) {
         endpoint <- "/api/v2-beta/files/"
-        URL <- paste("https://", subdomain, ".benchling.com", endpoint, fileID, sep = "")
+        URL <- paste("https://", base_domain, endpoint, fileID, sep = "")
 
         s3FileUploadStatus <- list(uploadStatus = 'SUCCEEDED')
 
@@ -227,8 +246,8 @@ server <- function(input, output) {
       fileID
     }
 
-    fileID_24 <- upload_file(File_24, imageName_24, folder_id, access_token, isolate(subdomain()))
-    fileID_48 <- upload_file(File_48, imageName_48, folder_id, access_token, isolate(subdomain()))
+    fileID_24 <- upload_file(File_24, imageName_24, folder_id, access_token, isolate(base_domain()))
+    fileID_48 <- upload_file(File_48, imageName_48, folder_id, access_token, isolate(base_domain()))
 
     # Create and upload CSV results
     Cell <- rep("Cell Line", 2)
@@ -243,7 +262,7 @@ server <- function(input, output) {
 
     # Upload CSV as dataframe
     endpoint <- "/api/v2-beta/data-frames"
-    URL <- paste("https://", isolate(subdomain()), ".benchling.com", endpoint, sep = "")
+    URL <- paste("https://", isolate(base_domain()), endpoint, sep = "")
 
     my_data <- readBin(Csv_file, "raw", 10e6)
 
@@ -269,7 +288,7 @@ server <- function(input, output) {
 
     if (s3FileUpload$status_code == 200) {
       endpoint <- "/api/v2-beta/data-frames/"
-      URL <- paste("https://", isolate(subdomain()), ".benchling.com", endpoint, DatasetID_Result, sep = "")
+      URL <- paste("https://", isolate(base_domain()), endpoint, DatasetID_Result, sep = "")
 
       DatasetStatusBody <- list(uploadStatus = "IN_PROGRESS")
 
@@ -284,7 +303,7 @@ server <- function(input, output) {
 
     # Patch analysis with outputs
     endpoint <- "/api/v2-beta/analyses/"
-    URL <- paste("https://", isolate(subdomain()), ".benchling.com", endpoint, analysis_id, sep = "")
+    URL <- paste("https://", isolate(base_domain()), endpoint, analysis_id, sep = "")
 
     Analysisfiles <- list(fileIds = list(fileID_24, fileID_48), dataFrameIds = list(DatasetID_Result))
 
