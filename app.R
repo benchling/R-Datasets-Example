@@ -165,10 +165,10 @@ server <- function(input, output) {
     conc_col <- grep("^Concentration$|Cell\\.Mortality\\.Concentration",
                      names(df), ignore.case = TRUE, value = TRUE)[1]
 
-    # Find mortality columns
-    mort_24h_col <- grep("Mortality\\.24h|Mortality.24h",
+    # Find mortality columns (matches "Mortality 24h", "Mortality.24h", or "Cell.Mortality.Mortality.24h")
+    mort_24h_col <- grep("Mortality[\\. ]24h",
                          names(df), ignore.case = TRUE, value = TRUE)[1]
-    mort_48h_col <- grep("Mortality\\.48h|Mortality.48h",
+    mort_48h_col <- grep("Mortality[\\. ]48h",
                          names(df), ignore.case = TRUE, value = TRUE)[1]
 
     # Calculate IC50 for 24h using utility function
@@ -244,7 +244,8 @@ server <- function(input, output) {
     fileID_48 <- upload_file(File_48, imageName_48, folder_id, access_token, isolate(base_domain()))
 
     # Create and upload CSV results
-    Cell <- rep("Cell Line", 2)
+    cell_name <- unique(df$Cell)[1]
+    Cell <- rep(cell_name, 2)
     Hours <- c(24, 48)
     Function <- c('LL.4', 'LL.4')
     IC50 <- c(IC50_24, IC50_48)

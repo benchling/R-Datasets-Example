@@ -44,8 +44,9 @@ if (file.exists("sample_ic50_data.csv")) {
 }
 
 cat("✓ Data loaded successfully\n")
+cat("  Cell line:", unique(df$Cell)[1], "\n")
 cat("  Observations:", nrow(df), "\n")
-cat("  Concentration range:", min(df$Cell.Mortality.Concentration), "-", max(df$Cell.Mortality.Concentration), "µg/ml\n")
+cat("  Concentration range:", min(df$Concentration), "-", max(df$Concentration), "µg/ml\n")
 cat("  Columns:", paste(names(df), collapse = ", "), "\n\n")
 
 # Display first few rows to understand the data structure
@@ -71,8 +72,8 @@ cat("  Estimating: IC50 and Slope\n\n")
 cat("Calculating 24h IC50...\n")
 result_24h <- calculate_ic50(
   df,
-  concentration_col = "Cell.Mortality.Concentration",
-  mortality_col = "Cell.Mortality.Mortality.24h"
+  concentration_col = "Concentration",
+  mortality_col = "Mortality 24h"
 )
 
 cat("✓ 24h IC50 calculation complete!\n\n")
@@ -80,8 +81,8 @@ cat("✓ 24h IC50 calculation complete!\n\n")
 cat("Calculating 48h IC50...\n")
 result_48h <- calculate_ic50(
   df,
-  concentration_col = "Cell.Mortality.Concentration",
-  mortality_col = "Cell.Mortality.Mortality.48h"
+  concentration_col = "Concentration",
+  mortality_col = "Mortality 48h"
 )
 
 cat("✓ 48h IC50 calculation complete!\n\n")
@@ -142,11 +143,11 @@ if (basename(getwd()) == "examples") {
 cat("  Creating 24h plot...\n")
 plot_24h <- create_ic50_plot(
   df,
-  concentration_col = "Cell.Mortality.Concentration",
-  mortality_col = "Cell.Mortality.Mortality.24h",
+  concentration_col = "Concentration",
+  mortality_col = "Mortality 24h",
   ic50_value = result_24h$ic50,
   slope = result_24h$slope,
-  title = "IC50 Dose-Response Curve - 24h (Local Test)"
+  title = paste0("IC50 Dose-Response Curve - 24h (", unique(df$Cell)[1], ")")
 )
 saveWidget(plot_24h, output_file_24h, selfcontained = TRUE)
 cat("  ✓ 24h plot saved to:", output_file_24h, "\n")
@@ -155,11 +156,11 @@ cat("  ✓ 24h plot saved to:", output_file_24h, "\n")
 cat("  Creating 48h plot...\n")
 plot_48h <- create_ic50_plot(
   df,
-  concentration_col = "Cell.Mortality.Concentration",
-  mortality_col = "Cell.Mortality.Mortality.48h",
+  concentration_col = "Concentration",
+  mortality_col = "Mortality 48h",
   ic50_value = result_48h$ic50,
   slope = result_48h$slope,
-  title = "IC50 Dose-Response Curve - 48h (Local Test)"
+  title = paste0("IC50 Dose-Response Curve - 48h (", unique(df$Cell)[1], ")")
 )
 saveWidget(plot_48h, output_file_48h, selfcontained = TRUE)
 cat("  ✓ 48h plot saved to:", output_file_48h, "\n\n")
@@ -172,7 +173,9 @@ cat("STEP 4: Creating results summary...\n")
 
 # Create a dataframe with the key results from both timepoints
 # This format is useful for reporting or further analysis
+cell_name <- unique(df$Cell)[1]
 summary_df <- data.frame(
+  Cell = rep(cell_name, 10),
   Timepoint = c("24h", "24h", "24h", "24h", "24h", "48h", "48h", "48h", "48h", "48h"),
   Parameter = rep(c("IC50", "Slope", "Std Error", "t-value", "p-value"), 2),
   Value = c(result_24h$ic50, result_24h$slope, result_24h$std_error, result_24h$t_value, result_24h$p_value,

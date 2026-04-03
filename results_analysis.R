@@ -40,7 +40,7 @@ if (!dir.exists(tmp_dir)) {
 }
 
 # Verify required columns exist
-required_cols <- c("Cell.Mortality.Concentration", "Cell.Mortality.Mortality.24h", "Cell.Mortality.Mortality.48h")
+required_cols <- c("Cell", "Concentration", "Mortality 24h", "Mortality 48h")
 missing_cols <- required_cols[!required_cols %in% names(df)]
 
 if (length(missing_cols) > 0) {
@@ -59,8 +59,8 @@ cat("Calculating IC50 for 24h data...\n")
 
 result_24h <- calculate_ic50(
   df,
-  concentration_col = "Cell.Mortality.Concentration",
-  mortality_col = "Cell.Mortality.Mortality.24h"
+  concentration_col = "Concentration",
+  mortality_col = "Mortality 24h"
 )
 
 cat("✓ 24h IC50 calculation complete\n")
@@ -71,8 +71,8 @@ cat("Calculating IC50 for 48h data...\n")
 
 result_48h <- calculate_ic50(
   df,
-  concentration_col = "Cell.Mortality.Concentration",
-  mortality_col = "Cell.Mortality.Mortality.48h"
+  concentration_col = "Concentration",
+  mortality_col = "Mortality 48h"
 )
 
 cat("✓ 48h IC50 calculation complete\n")
@@ -85,12 +85,8 @@ cat("  Slope:", result_48h$slope, "\n\n")
 
 cat("Preparing results dataframe...\n")
 
-# Extract cell line name (use first value, or default if not present)
-cell_line <- if ("Cell.Line.Name" %in% names(df)) {
-  df$Cell.Line.Name[1]
-} else {
-  "Unknown"
-}
+# Extract cell line name from Cell column
+cell_line <- unique(df$Cell)[1]
 
 # Create dataframe with both 24h and 48h results
 csv_df <- data.frame(
@@ -211,11 +207,11 @@ image_file_48h <- file.path(tmp_dir, image_name_48h)
 # Create 24h plot
 plot_24h <- create_ic50_plot(
   df,
-  concentration_col = "Cell.Mortality.Concentration",
-  mortality_col = "Cell.Mortality.Mortality.24h",
+  concentration_col = "Concentration",
+  mortality_col = "Mortality 24h",
   ic50_value = result_24h$ic50,
   slope = result_24h$slope,
-  title = "IC50 Dose-Response Curve - 24h"
+  title = paste0("IC50 Dose-Response Curve - 24h (", cell_line, ")")
 )
 
 # Save 24h plot
@@ -230,11 +226,11 @@ cat("✓ 24h plot created and saved locally\n")
 # Create 48h plot
 plot_48h <- create_ic50_plot(
   df,
-  concentration_col = "Cell.Mortality.Concentration",
-  mortality_col = "Cell.Mortality.Mortality.48h",
+  concentration_col = "Concentration",
+  mortality_col = "Mortality 48h",
   ic50_value = result_48h$ic50,
   slope = result_48h$slope,
-  title = "IC50 Dose-Response Curve - 48h"
+  title = paste0("IC50 Dose-Response Curve - 48h (", cell_line, ")")
 )
 
 # Save 48h plot
