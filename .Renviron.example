@@ -23,9 +23,18 @@
 # Prerequisites:
 # 1. Create Benchling App: https://docs.benchling.com/docs/getting-started-benchling-apps
 # 2. Grant permissions: analyses, data-frames, files (read/write)
-# 3. Uncomment OAuth2 code blocks in get_dataframe.R and app.R
+# 3. Set USE_OAUTH2 <- TRUE in get_dataframe.R (line 12) and app.R (line 17)
 #
 # Then set these values:
 # BENCHLING_CLIENT_ID=your_client_id_here
 # BENCHLING_CLIENT_SECRET=your_client_secret_here
-# BENCHLING_TENANT_SUBDOMAIN=your_subdomain
+#
+# IMPORTANT: BENCHLING_TENANT_SUBDOMAIN must be the FULL domain:
+#   - Production: tenant.benchling.com
+#   - Development: tenant.bnchdev.org
+#
+# Examples:
+#   BENCHLING_TENANT_SUBDOMAIN=acme.benchling.com      # Production
+#   BENCHLING_TENANT_SUBDOMAIN=acme.bnchdev.org        # Development
+#
+# BENCHLING_TENANT_SUBDOMAIN=your_tenant.benchling.com
