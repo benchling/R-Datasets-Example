@@ -1,0 +1,42 @@
+# Credentials and Environment Variables
+.Renviron
+.Rprofile
+
+# Project-specific Claude configuration
+CLAUDE.md
+
+# R Data files
+*.RData
+*.Rhistory
+*.rda
+*.rds
+
+# Output files from examples
+examples/local_test_output.html
+examples/local_test_summary.csv
+examples/*.html
+examples/*.csv
+# But keep the sample input data
+!examples/sample_ic50_data.csv
+examples/*_files/
+
+# RStudio project files
+.Rproj.user/
+*.Rproj
+
+# Shiny
+rsconnect/
+.shiny_app_cache/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary files
+tmp/
+*.tmp
+*.bak
+*~
